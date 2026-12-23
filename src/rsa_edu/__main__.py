@@ -13,6 +13,7 @@ Subcomandos (todos devuelven código 0 si terminan bien y 1 si hay error):
   comparar    TAREA ENTRADA                ejecuta las dos alternativas y compara
   pipeline    --bits B [--crt --ventana --sin-criba --gmpy2]
   interfaz                               abre la interfaz gráfica
+  modelo      [-p P -q Q -e E -m M]       comprueba el modelo computacional sobre una instancia
 
 Las opciones largas aceptan también un solo guion (-salida, -claves, -crt).
 """
@@ -205,6 +206,16 @@ def cmd_pipeline(a: argparse.Namespace) -> int:
     return 0 if r.correcto else 1
 
 
+def cmd_modelo(a: argparse.Namespace) -> int:
+    from .modelo import tabla_correspondencia, tabla_texto, verificar_instancia
+    if a.correspondencia:
+        print(tabla_correspondencia())
+        return 0
+    res = verificar_instancia(a.p, a.q, a.e or None, a.m, semilla=a.semilla)
+    print(tabla_texto(res))
+    return 0 if res.correcto else 1
+
+
 def cmd_interfaz(a: argparse.Namespace) -> int:
     from .interfaz.app import main as abrir_interfaz
     return abrir_interfaz()
@@ -284,6 +295,17 @@ def construir_parser() -> argparse.ArgumentParser:
     _opt(p, "gmpy2", action="store_true")
     _opt(p, "sin-criba", action="store_true", dest="sin_criba")
     p.set_defaults(func=cmd_pipeline)
+
+    p = sub.add_parser("modelo", help="comprobar el modelo computacional sobre una instancia pequeña")
+    p.add_argument("-p", type=entero, default=61)
+    p.add_argument("-q", type=entero, default=53)
+    p.add_argument("-e", type=entero, default=17,
+                   help="exponente público (17 por defecto; 0 = elegirlo automáticamente)")
+    p.add_argument("-m", type=entero, default=65)
+    _opt(p, "semilla", type=int, default=2026)
+    _opt(p, "correspondencia", action="store_true",
+         help="solo imprime la tabla modelo -> código (Markdown)")
+    p.set_defaults(func=cmd_modelo)
 
     p = sub.add_parser("interfaz", help="abrir la interfaz gráfica (ventana)")
     p.set_defaults(func=cmd_interfaz)

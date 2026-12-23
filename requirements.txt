@@ -7,3 +7,4 @@ sympy>=1.12         # oráculo de referencia (pruebas y verificación de experim
 pandas>=2.0         # tablas de resultados (scripts/graficar.py, ajuste_complejidad.py)
 matplotlib>=3.7     # figuras (scripts/graficar.py)
 gmpy2>=2.1          # opcional: prototipo/pipeline con aritmética GMP
+cryptography>=42     # opcional: pruebas de interoperabilidad con OpenSSL (tests/test_interoperabilidad.py)
