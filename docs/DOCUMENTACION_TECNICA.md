@@ -69,7 +69,7 @@ versiones son los estándares que dicen cómo usarlo:
 |---|---|---|
 | Generación de claves aleatorias | **NIST FIPS 186-5** (2023), apéndice A.1 | e = 65537; p y q de b/2 bits con los dos bits altos en 1; mcd(e, p−1) = mcd(e, q−1) = 1; \|p − q\| > 2^(b/2 − 100); d = e⁻¹ mod λ(n) con d > 2^(b/2) |
 | Primitivas de cifrado y descifrado | **PKCS #1 v2.2** (RFC 8017, 2016) | RSAEP c = m^e mod n y RSADP m = c^d mod n; descifrado por TCR con la representación (p, q, dP, dQ, qInv) de la sección 3.2 |
-| Relleno | PKCS #1 v2.2, RSAES-OAEP | **pendiente para la Entrega 3**: en la Entrega 2 se usa RSA «de libro de texto» (sin relleno), adecuado para estudiar los algoritmos pero no seguro |
+| Relleno | PKCS #1 v2.2, RSAES-OAEP | **pendiente para la entrega final**: por ahora se usa RSA «de libro de texto» (sin relleno), adecuado para estudiar los algoritmos pero no seguro |
 
 Versiones anteriores de PKCS #1: v1.5 (RFC 2313, relleno hoy vulnerable), v2.0
 (RFC 2437, introduce OAEP) y v2.1 (RFC 3447). Las optimizaciones estudiadas
@@ -265,7 +265,7 @@ resultados/
 
 ## 11. Limitaciones conocidas
 
-- RSA sin relleno: determinista y maleable; OAEP se agrega en la Entrega 3.
+- RSA sin relleno: determinista y maleable; OAEP queda pendiente para la entrega final.
 - Las operaciones no son de tiempo constante: no usar con datos reales.
 - La división de prueba se vuelve inviable sobre unos 48 bits (cada bit
   multiplica su tiempo por ≈ 1,41) y Pollard Rho / Brent sobre unos 100 bits

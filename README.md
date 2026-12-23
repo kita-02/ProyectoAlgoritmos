@@ -16,7 +16,7 @@ informe: [`informe/entrega2/`](informe/entrega2/).
 
 **Estándares:** claves según **NIST FIPS 186-5** (e = 65537, d = e⁻¹ mod λ(n));
 primitivas de cifrado y descifrado (incluido el TCR) según **PKCS #1 v2.2**
-(RFC 8017). El relleno RSAES-OAEP de PKCS #1 v2.2 se agrega en la Entrega 3.
+(RFC 8017). El relleno RSAES-OAEP de PKCS #1 v2.2 queda pendiente para la entrega final.
 
 ## ¿Se optimiza el RSA? (demostración en un comando)
 
@@ -107,7 +107,8 @@ python -m rsa_edu atacar -n 49 -e 5             # n no es producto de dos primos
 ## Pruebas automatizadas
 
 ```bash
-pytest                                   # 397 pruebas
+pytest                                   # 454 pruebas (≈ 70 s)
+pytest -m "not escala"                   # sin las pruebas de escala (≈ 30 s)
 pytest --cov=rsa_edu --cov-report=term-missing
 ```
 
@@ -122,6 +123,10 @@ pytest --cov=rsa_edu --cov-report=term-missing
 | `test_integracion.py` | I1–I6 | 6 configuraciones del pipeline (misma clave), demo de la CLI, entradas inválidas, scripts |
 | `test_demo_optimizacion.py` | I7 | pipeline base y optimizado: misma clave, mismos cifrados |
 | `test_experimentos.py` | X1–X6 | formato, corrección y reproducibilidad del benchmark; figuras, ajustes y demos |
+| `test_modelo.py` | M1–M6 | el código implementa el modelo computacional; requisitos trazables |
+| `test_escala_*.py` | S-A, S-P, S-F, S-R | escala: hasta 8192 bits, Mersenne de 2281 bits, claves de 4096 bits (`pytest -m escala`) |
+| `test_interoperabilidad.py` | IO1–IO4 | OpenSSL acepta nuestras claves y nosotros las suyas (requiere `cryptography`) |
+| `test_demo_completa.py` | I8 | demostración de extremo a extremo |
 
 La integración continua (`.github/workflows/pruebas.yml`) ejecuta la suite en
 Linux y Windows con Python 3.10, 3.12 y 3.13 en cada *push*.
@@ -135,6 +140,9 @@ python scripts/demo_factorizacion.py 600851475143   # división, Rho y Brent
 python scripts/demo_optimizacion.py        # pipeline base frente a optimizado
 python scripts/prototipo_gmpy2.py          # binaria, ventana, pow y gmpy2
 python scripts/generar_instancias.py       # data/instancias/*.json (semilla 2026)
+python scripts/demo_completa.py            # instancia -> validación -> alternativas -> métricas (Avance 11)
+python scripts/demo_tecnica_avanzada.py    # técnica avanzada: Miller-Rabin para generar primos (Avance 9)
+python -m rsa_edu modelo                   # modelo computacional sobre p=61, q=53 (Avance 8)
 ```
 
 ## Experimentos
@@ -144,7 +152,10 @@ python scripts/verificar_reproducibilidad.py                 # piloto: correctos
 python scripts/benchmark.py --config config/preliminar.json  # E1-E6 -> resultados/preliminar/*.csv
 python scripts/graficar.py resultados/preliminar             # figuras/ y tablas/
 python scripts/ajuste_complejidad.py resultados/preliminar   # teoría frente a mediciones
-python scripts/benchmark.py                                  # diseño definitivo (config/experimentos.json)
+python scripts/benchmark.py --solo E1 E2 E3 E4 E5            # definitivo (config/experimentos.json)
+python scripts/benchmark.py --config config/definitivo_e6.json --salida resultados/definitivo
+python scripts/graficar.py resultados/definitivo             # resultados definitivos (Avance 10)
+python scripts/ajuste_complejidad.py resultados/definitivo
 ```
 
 | Experimento | Primera alternativa | Segunda alternativa |
@@ -168,14 +179,16 @@ python scripts/benchmark.py                                  # diseño definitiv
 │   ├── rsa.py             # claves (manual y FIPS 186-5), cifrar/descifrar, TCR, texto
 │   ├── pipeline.py        # ConfigPipeline / ejecutar_pipeline
 │   ├── formatos.py        # instancias y claves (JSON), resultados (CSV) con validación
+│   ├── modelo.py          # modelo computacional explícito y su verificación
 │   ├── __main__.py        # CLI
 │   └── interfaz/          # interfaz gráfica (Tkinter): una pestaña por módulo
 ├── tests/                 # suite pytest + Hypothesis
 ├── scripts/               # trazas, demos, instancias, benchmark, gráficos, ajustes
 ├── data/instancias/       # primos, semiprimos y adversos (JSON)
 ├── config/                # piloto.json, preliminar.json, experimentos.json (definitivo)
-├── resultados/            # piloto/ y preliminar/: CSV, figuras, tablas, ajustes
-├── docs/                  # documentación técnica y bitácora grupal
+├── resultados/            # piloto/, preliminar/ y definitivo/: CSV, figuras, tablas, ajustes
+├── docs/                  # documentación técnica, modelo, fundamentos, técnica avanzada,
+│                          # resultados definitivos, matriz de contribuciones, predefensa, bitácora
 ├── .github/workflows/     # integración continua
 └── informe/entrega2/      # informe de la Entrega 2 (LaTeX por secciones y PDF)
 ```
@@ -198,9 +211,17 @@ Interfaz gráfica: cada integrante programó la pestaña de su módulo —
 Francesco (exponenciación), Orlando (primalidad), Camila (factorización y
 ataque) y Emmi (base común, RSA, optimización y ventana principal).
 
-## Próximos pasos (Entrega 3)
+## Entrega 3: avances 8 a 11
 
-- Ejecutar el diseño definitivo (`config/experimentos.json`) y actualizar las
-  tablas del informe con esos resultados.
-- Relleno RSAES-OAEP (PKCS #1 v2.2) y su costo; comparación con OpenSSL.
-- Reflexión individual de aprendizaje e informe final.
+| Avance | Qué se agregó | Dónde |
+|---|---|---|
+| 8. Modelo computacional | Modelo explícito (entradas, variables, restricciones, supuestos, objetivo, corrección), requisitos trazables y comprobación sobre una instancia pequeña | `src/rsa_edu/modelo.py`, `python -m rsa_edu modelo`, `docs/MODELO_COMPUTACIONAL.md` |
+| 9. Validación final | Pruebas de escala, técnica avanzada (Miller–Rabin para generar primos), interoperabilidad con OpenSSL, fundamentos de computación | `tests/test_escala_*.py`, `docs/TECNICA_AVANZADA.md`, `docs/FUNDAMENTOS_COMPUTACION.md` |
+| 10. Experimentos definitivos | Corrida definitiva E1–E6 (373 mediciones, 0 fallas, 20/20 ajustes coinciden con la teoría) | `resultados/definitivo/`, `docs/RESULTADOS_DEFINITIVOS.md` |
+| 11. Predefensa | Demostración completa, matriz de contribuciones, lista de verificación y pendientes | `scripts/demo_completa.py`, `docs/MATRIZ_CONTRIBUCIONES.md`, `docs/PREDEFENSA.md` |
+
+## Próximos pasos (entrega final)
+
+- Relleno RSAES-OAEP (PKCS #1 v2.2) y su costo; comparación de tiempos con OpenSSL.
+- Informe final con la estructura de 15 secciones de la descripción AG 07.
+- Presentación, reflexión individual de aprendizaje y defensa.

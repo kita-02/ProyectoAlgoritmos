@@ -234,11 +234,76 @@ Anexo C del informe (`informe/entrega2/`).
 
 ---
 
-## Próximos pasos (Entrega 3)
+## 08/12/2026 — Avance 8: modelo computacional y correspondencia con el código
+
+**Avance**
+- El modelo matemático (entradas, variables, restricciones, supuestos, función
+  objetivo y propiedades de corrección) se escribe como datos en `modelo.py`. — EH
+- `python -m rsa_edu modelo` lo comprueba sobre p = 61, q = 53, e = 17, m = 65:
+  33/33 componentes coinciden con la referencia y con el ejemplo a mano. — EH
+
+**Decisiones**
+- La tabla modelo → código y la verificación salen del mismo lugar, para que el
+  documento y el código no puedan contradecirse.
+- Se agregan los requisitos del caso de uso (RF1–RF6, RNF1) y una prueba que
+  comprueba que cada requisito apunta a componentes reales del modelo.
+
+**Evidencia:** `docs/MODELO_COMPUTACIONAL.md`, pruebas M1–M6.
+
+---
+
+## 08/12/2026 — Avance 9: validación final y técnica avanzada
+
+**Avance**
+- Pruebas de escala por módulo: aritmética hasta 8192 bits (FC), primalidad con
+  Mersenne de 2281 bits y ψ₁₂ (OC), factorización hasta 80 bits y límite del
+  ataque (CF), claves de 4096 bits (EH).
+- Técnica avanzada central: Miller–Rabin para generar los primos de RSA, con
+  requisitos, limitaciones y situaciones de aplicación (OC).
+- Interoperabilidad con OpenSSL (EH) y documento de fundamentos de computación (FC).
+
+**Problemas y soluciones**
+- La descripción del proyecto AG 07 pide pruebas de interoperabilidad: se
+  comprobó que OpenSSL acepta nuestras claves y las usa con su propio OAEP, PSS
+  y PEM, y que nuestra biblioteca acepta las suyas.
+
+**Evidencia:** `tests/test_escala_*.py`, `tests/test_interoperabilidad.py`,
+`docs/TECNICA_AVANZADA.md`, `docs/FUNDAMENTOS_COMPUTACION.md`; 454 pruebas en total.
+
+---
+
+## 08/12/2026 — Avance 10: experimentos definitivos
+
+**Avance**
+- Corrida definitiva E1–E6: 373 mediciones, 0 fallas; 20 de 20 ajustes coinciden
+  con la complejidad teórica. — CF
+
+**Problemas y soluciones**
+- E6 con claves de 4096 bits superaba una hora en Python puro: se limitó a 2048
+  bits (`config/definitivo_e6.json`); el descifrado a 4096 bits se mide en E4.
+- E5 varía mucho entre semillas (un primo de 2048 bits sin criba: de 6,6 s a 156 s):
+  se usan comparaciones pareadas con la misma semilla.
+
+**Evidencia:** `resultados/definitivo/`, `docs/RESULTADOS_DEFINITIVOS.md`.
+
+---
+
+## 08/12/2026 — Avance 11: predefensa
+
+**Avance**
+- Demostración completa de extremo a extremo (`scripts/demo_completa.py`). — FC
+- Matriz de contribuciones, lista de verificación final y pendientes. — FC
+
+**Pendientes para la entrega final**
+- Relleno OAEP y comparación de tiempos con OpenSSL.
+- Informe final con la estructura de 15 secciones de AG 07.
+
+**Evidencia:** `docs/PREDEFENSA.md`, `docs/MATRIZ_CONTRIBUCIONES.md`.
+
+---
+
+## Próximos pasos (entrega final)
 
 - Relleno OAEP (PKCS #1 v2.2) y su costo.
-- Corrida definitiva (`config/experimentos.json`: 5 repeticiones, claves
-  hasta 4096 bits).
-- Comparación con OpenSSL como referencia externa.
-- Reflexión individual de aprendizaje en el informe.
-- Evidencias de la Entrega 3 y de la defensa.
+- Comparación de tiempos con OpenSSL.
+- Informe final con la estructura de 15 secciones de AG 07, presentación y defensa individual.

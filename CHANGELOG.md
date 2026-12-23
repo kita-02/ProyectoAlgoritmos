@@ -1,5 +1,57 @@
 # Historial de cambios
 
+## [0.3.0] — Entrega 3 (avances 8 a 11)
+
+### Avance 8: consolidación técnica y modelo computacional
+**Agregado**
+- `src/rsa_edu/modelo.py`: el modelo matemático escrito como datos (entradas,
+  variables, restricciones, supuestos, función objetivo y propiedades de
+  corrección), los requisitos del caso de uso trazados a sus componentes y
+  `verificar_instancia`, que compara cada componente con referencias
+  independientes y con el ejemplo resuelto a mano (33/33). — Emmi
+- Subcomando `python -m rsa_edu modelo` (y `--correspondencia`). — Emmi
+- `tests/test_modelo.py` (M1–M6) y `docs/MODELO_COMPUTACIONAL.md`. — Emmi
+
+### Avance 9: validación final y dominio especializado
+**Agregado**
+- Pruebas de escala con la marca `escala` (`pytest -m escala`):
+  `test_escala_aritmetica.py` (hasta 8192 bits) — Francesco;
+  `test_escala_primalidad.py` (Mersenne de 2281 bits, ψ₁₂, primos de 2048 bits,
+  tasa de error) — Orlando; `test_escala_factorizacion.py` (semiprimos de 80 bits,
+  límite del ataque) — Camila; `test_escala_rsa.py` (claves de 4096 bits) — Emmi.
+- `docs/TECNICA_AVANZADA.md` y `scripts/demo_tecnica_avanzada.py`: Miller–Rabin
+  para generar los primos de RSA. — Orlando
+- `tests/test_interoperabilidad.py` (IO1–IO4): OpenSSL acepta las claves de
+  `rsa_edu` y viceversa (requiere `cryptography`). — Emmi
+- `docs/FUNDAMENTOS_COMPUTACION.md`. — Francesco
+
+### Avance 10: experimentos definitivos y discusión técnica
+**Agregado**
+- `resultados/definitivo/`: E1–E6 (373 mediciones, 0 fallas), figuras, tablas y
+  `ajustes.md` (20/20 ajustes coinciden con la teoría). — Camila
+- `config/definitivo_e6.json`: E6 hasta 2048 bits. — Camila
+- `docs/RESULTADOS_DEFINITIVOS.md`: comparación de alternativas, teoría frente
+  a medición, limitaciones, amenazas a la validez y optimizaciones. — Camila
+
+### Avance 11: predefensa
+**Agregado**
+- `scripts/demo_completa.py` y `tests/test_demo_completa.py` (I8). — Francesco
+- `docs/MATRIZ_CONTRIBUCIONES.md`, `docs/PREDEFENSA.md`, entradas nuevas en
+  `docs/BITACORA_GRUPAL.md`. — Francesco
+
+**Corregido**
+- Se eliminan del repositorio dos archivos subidos por error en la Entrega 2:
+  `download` (copia de `.gitignore`) y `config/ experimentos.json` (nombre con
+  espacio; el correcto es `config/experimentos.json`). — Francesco
+- La integración continua vuelve a ejecutar las pruebas de la interfaz en Linux
+  con una pantalla virtual (`xvfb-run`). — Emmi
+- La matriz de contribuciones incluye los commits de cada integrante en los
+  avances 6 y 7 y en la Entrega 2. — Francesco
+
+**Cambiado**
+- Versión 0.3.0; `pytest.ini` registra la marca `escala`; `requirements.txt`
+  agrega `cryptography` (opcional).
+
 ## [0.2.0] — Entrega 2
 
 ### Interfaz gráfica (pedida por el docente)
