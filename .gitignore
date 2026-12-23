@@ -23,3 +23,6 @@ informe/*.synctex.gz
 Thumbs.db
 .vscode/
 .idea/
+
+# Salida de scripts/demo_completa.py (se regenera)
+resultados/demo/
