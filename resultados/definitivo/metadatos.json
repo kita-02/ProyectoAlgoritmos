@@ -1,0 +1,49 @@
+{
+  "configuracion": "config/experimentos.json (E1-E5) + config/definitivo_e6.json (E6)",
+  "sha256_configuracion": "1e32499dec338019 / edf1834b5c33888a",
+  "nombre": "definitivo",
+  "semilla": 2026,
+  "repeticiones": 5,
+  "calentamiento": 1,
+  "fecha": "2026-12-08T13:17:40",
+  "rsa_edu": "0.2.0",
+  "commit": "c82d00c",
+  "python": "3.13.18",
+  "implementacion": "CPython",
+  "sistema": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+  "procesador": "x86_64",
+  "experimentos": {
+    "E1": {
+      "filas": 121,
+      "fallas": 0,
+      "segundos": 48.5
+    },
+    "E2": {
+      "filas": 84,
+      "fallas": 0,
+      "segundos": 67.4
+    },
+    "E3": {
+      "filas": 50,
+      "fallas": 0,
+      "segundos": 24.2
+    },
+    "E4": {
+      "filas": 24,
+      "fallas": 0,
+      "segundos": 119.4
+    },
+    "E5": {
+      "filas": 40,
+      "fallas": 0,
+      "segundos": 2669.5
+    },
+    "E6": {
+      "filas": 54,
+      "fallas": 0,
+      "segundos": 274.5
+    }
+  },
+  "segundos_total": 3203.5,
+  "nota": "E1-E5 se ejecutaron en una corrida con config/experimentos.json; E6 se ejecutó aparte con config/definitivo_e6.json (512-2048 bits), porque a 4096 bits la generación de claves base en Python puro supera una hora. Durante la corrida de E1-E5 hubo otros procesos ligeros en la misma máquina."
+}
