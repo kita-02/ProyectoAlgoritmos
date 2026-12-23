@@ -1,0 +1,17 @@
+{
+  "nombre": "definitivo",
+  "descripcion": "Corrida definitiva de E6 (Avance 10) limitada a 512-2048 bits: con 4096 bits la generación de claves base (sin criba) en Python puro supera una hora. El descifrado a 4096 bits se mide en E4 y la clave de 4096 bits se prueba en tests/test_escala_rsa.py.",
+  "semilla": 2026,
+  "repeticiones": 5,
+  "calentamiento": 1,
+  "instancias": "data/instancias",
+  "E6_pipeline": {
+    "bits": [
+      512,
+      1024,
+      2048
+    ],
+    "semillas_por_tamano": 3,
+    "mensajes": 10
+  }
+}
