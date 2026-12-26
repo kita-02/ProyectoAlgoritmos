@@ -97,3 +97,16 @@ COLUMNAS_COMPARACION = (
     ("div", "Divisiones", 90, "e"),
     ("iter", "Iteraciones", 90, "e"),
 )
+
+
+def raiz_proyecto() -> "Path":
+    """Carpeta raíz del repositorio (la que contiene tests/, resultados/ y scripts/).
+
+    Con el código en src/rsa_edu/interfaz/ es tres niveles arriba; si el paquete
+    se instaló en otro lugar, se usa la carpeta actual.
+    """
+    from pathlib import Path
+    candidata = Path(__file__).resolve().parents[3]
+    if (candidata / "tests").is_dir() and (candidata / "resultados").is_dir():
+        return candidata
+    return Path.cwd()
