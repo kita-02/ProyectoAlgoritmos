@@ -139,7 +139,7 @@ bien y 1 ante cualquier error, con un mensaje `error: ...`.
 ### Interfaz gráfica
 
 `python -m rsa_edu interfaz` (o `python -m rsa_edu.interfaz`) abre una ventana
-Tkinter con cinco pestañas que llaman a las mismas funciones de la biblioteca:
+Tkinter con nueve pestañas que llaman a las mismas funciones de la biblioteca:
 
 | Pestaña | Qué permite hacer |
 |---|---|
@@ -148,6 +148,10 @@ Tkinter con cinco pestañas que llaman a las mismas funciones de la biblioteca:
 | Primalidad | comparar división de prueba, Miller-Rabin y MR determinista; generar un primo con y sin criba |
 | Factorización y ataque | comparar división de prueba, Rho y Brent; recuperar d a partir de (n, e) |
 | Optimización | ejecutar el pipeline base y el optimizado con la misma semilla y comparar cada etapa |
+| Modelo (A8) | comprobar los 33 componentes del modelo sobre una instancia pequeña (p, q, e, m), ver la correspondencia modelo → código y los requisitos; una entrada inválida se rechaza |
+| Validación (A9) | demostrar la técnica avanzada (Miller-Rabin: 561, 2047, ψ₁₂, generación de primos) con sus requisitos y limitaciones; ejecutar grupos de pruebas (básicas, integración, modelo, escala) y ver el resultado por archivo |
+| Experimentos (A10) | ver para E1–E6 la tabla, el gráfico y el ajuste con la teoría de la corrida definitiva (`resultados/definitivo/`) |
+| Demo completa (A11) | ejecutar el flujo completo: preparar y guardar la instancia, cargarla, ejecutar cada alternativa, verificar, atacar una clave pequeña y registrar métricas |
 
 Cada archivo de pestaña separa la **lógica** (funciones puras, probadas en
 `tests/test_interfaz_*.py` sin pantalla) de la **ventana**. Las operaciones

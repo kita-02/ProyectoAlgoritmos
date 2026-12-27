@@ -35,12 +35,14 @@ los mensajes, y muestra el tiempo y las multiplicaciones de cada etapa.
 python -m rsa_edu interfaz        # en Windows: py -m rsa_edu interfaz
 ```
 
-Abre una ventana con cinco pestañas: **RSA** (generar claves, cifrar y
-descifrar de forma directa o con el TCR), **Exponenciación modular**,
-**Primalidad**, **Factorización y ataque** y **Optimización** (pipeline base
-frente a optimizado). Cada pestaña muestra en tablas el resultado, el tiempo y
-las operaciones de cada alternativa, y una línea verde si todas coinciden. Usa
-Tkinter, que viene con Python.
+Abre una ventana con nueve pestañas. Las cinco primeras sirven para usar los
+algoritmos: **RSA** (generar claves, cifrar y descifrar de forma directa o con
+el TCR), **Exponenciación modular**, **Primalidad**, **Factorización y ataque**
+y **Optimización** (pipeline base frente a optimizado). Las cuatro siguientes
+muestran los avances de la Entrega 3: **Modelo (A8)**, **Validación (A9)**,
+**Experimentos (A10)** y **Demo completa (A11)**. Cada pestaña muestra en
+tablas el resultado y una línea verde si todo coincide. Usa Tkinter, que viene
+con Python.
 
 ## Requisitos
 
@@ -107,7 +109,7 @@ python -m rsa_edu atacar -n 49 -e 5             # n no es producto de dos primos
 ## Pruebas automatizadas
 
 ```bash
-pytest                                   # 454 pruebas (≈ 70 s)
+pytest                                   # 490 pruebas (≈ 80 s)
 pytest -m "not escala"                   # sin las pruebas de escala (≈ 30 s)
 pytest --cov=rsa_edu --cov-report=term-missing
 ```

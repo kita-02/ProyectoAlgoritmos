@@ -5,14 +5,21 @@ import sys
 
 from .. import __version__
 from .comun import leer_entero
+from .pestana_demo import PestanaDemo
+from .pestana_experimentos import PestanaExperimentos
 from .pestana_exponenciacion import PestanaExponenciacion
 from .pestana_factorizacion import PestanaFactorizacion
+from .pestana_modelo import PestanaModelo
 from .pestana_optimizacion import PestanaOptimizacion
 from .pestana_primalidad import PestanaPrimalidad
 from .pestana_rsa import PestanaRSA
+from .pestana_validacion import PestanaValidacion
 
+# Entrega 2: usar los algoritmos. Entrega 3 (avances 8 a 11): modelo, validación,
+# experimentos definitivos y demostración completa.
 PESTANAS = (PestanaRSA, PestanaExponenciacion, PestanaPrimalidad, PestanaFactorizacion,
-            PestanaOptimizacion)
+            PestanaOptimizacion, PestanaModelo, PestanaValidacion, PestanaExperimentos,
+            PestanaDemo)
 
 
 class Aplicacion:
@@ -26,7 +33,7 @@ class Aplicacion:
         if not visible:
             self.raiz.withdraw()
         self.raiz.title(f"rsa_edu {__version__} — Biblioteca educativa RSA (Grupo 6)")
-        self.raiz.geometry("1120x800")
+        self.raiz.geometry("1240x820")
         self.raiz.minsize(900, 600)
 
         estilo = ttk.Style(self.raiz)
@@ -53,7 +60,7 @@ class Aplicacion:
             contenedor = ui.Desplazable(self.cuaderno)
             pestana = clase(contenedor.interno, self)
             pestana.marco.pack(fill="both", expand=True, pady=(0, 12))
-            self.cuaderno.add(contenedor.externo, text=f"  {clase.titulo}  ")
+            self.cuaderno.add(contenedor.externo, text=f" {clase.titulo} ")
             self.pestanas[clase.__name__] = pestana
 
         self.estado = tk.StringVar(value="Listo. Todas las operaciones usan la biblioteca rsa_edu.")

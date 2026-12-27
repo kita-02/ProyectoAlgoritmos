@@ -302,6 +302,33 @@ Anexo C del informe (`informe/entrega2/`).
 
 ---
 
+## 16/12/2026 — Avances 8 a 11 en la interfaz gráfica
+
+**Avance**
+- La interfaz pasa de cinco a nueve pestañas, para mostrar los avances de la
+  Entrega 3 sin usar la terminal:
+  - pestaña **Modelo (A8)**: comprueba los 33 componentes del modelo sobre una
+    instancia pequeña y muestra la correspondencia con el código. — EH
+  - pestaña **Validación (A9)**: demuestra Miller-Rabin y ejecuta grupos de
+    pruebas desde la ventana. — OC
+  - pestaña **Experimentos (A10)**: tablas, gráficos y ajustes de la corrida
+    definitiva. — CF
+  - pestaña **Demo completa (A11)**: el flujo completo con cada verificación. — FC
+- Pruebas G7–G10 y la prueba de la ventana (G6) con las nueve pestañas; la
+  suite pasa a 490 pruebas.
+
+**Decisiones**
+- Las pestañas nuevas usan las mismas funciones que los comandos (`modelo.py`,
+  pytest, `resultados/definitivo/`), así la ventana y la terminal muestran
+  exactamente lo mismo.
+- La pestaña de validación ejecuta pytest en un proceso aparte y lee su
+  informe JUnit, para no bloquear la ventana.
+
+**Evidencia:** `src/rsa_edu/interfaz/pestana_modelo.py`, `pestana_validacion.py`,
+`pestana_experimentos.py`, `pestana_demo.py`; `tests/test_interfaz_*.py`.
+
+---
+
 ## Próximos pasos (entrega final)
 
 - Relleno OAEP (PKCS #1 v2.2) y su costo.

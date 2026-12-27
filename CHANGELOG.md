@@ -39,6 +39,15 @@
 - `docs/MATRIZ_CONTRIBUCIONES.md`, `docs/PREDEFENSA.md`, entradas nuevas en
   `docs/BITACORA_GRUPAL.md`. — Francesco
 
+### Interfaz gráfica de los avances 8 a 11
+**Agregado**
+- Cuatro pestañas nuevas en la interfaz (`python -m rsa_edu interfaz`):
+  **Modelo (A8)** — Emmi; **Validación (A9)** — Orlando; **Experimentos (A10)**
+  — Camila; **Demo completa (A11)** — Francesco. La ventana pasa a nueve
+  pestañas (`app.py`, prueba G6) — Emmi.
+- Pruebas G7–G10 (`tests/test_interfaz_modelo.py`, `_validacion.py`,
+  `_experimentos.py`, `_demo.py`); 490 pruebas en total.
+
 **Corregido**
 - Se eliminan del repositorio dos archivos subidos por error en la Entrega 2:
   `download` (copia de `.gitignore`) y `config/ experimentos.json` (nombre con

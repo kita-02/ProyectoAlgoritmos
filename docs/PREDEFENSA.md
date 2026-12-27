@@ -13,7 +13,7 @@ Desde la raíz del repositorio, con el entorno instalado
 | 4. Instancia del docente | `python -m rsa_edu comparar primalidad N` / `comparar factorizacion N` / `modelo -p P -q Q -e 0 -m M` | Todas las alternativas sobre el número propuesto, con «EQUIVALENTES: sí» |
 | 5. Pruebas | `pytest` (todas) o `pytest -m "not escala"` (rápidas) | Suite completa en verde |
 | 6. Experimentos | `python scripts/graficar.py resultados/definitivo` y `python scripts/ajuste_complejidad.py resultados/definitivo` | Tablas, figuras y teoría frente a medición (`docs/RESULTADOS_DEFINITIVOS.md`) |
-| 7. Interfaz | `python -m rsa_edu interfaz` | Ventana con las cinco pestañas |
+| 7. Interfaz | `python -m rsa_edu interfaz` | Ventana con nueve pestañas; las pestañas **Modelo (A8)**, **Validación (A9)**, **Experimentos (A10)** y **Demo completa (A11)** muestran los pasos 1, 2, 3, 5 y 6 sin usar la terminal |
 
 Entradas inválidas para mostrar el manejo de errores (todas terminan con código 1):
 `python -m rsa_edu modelo -p 61 -q 51`, `python -m rsa_edu cifrar 3233 --claves clave.json`,

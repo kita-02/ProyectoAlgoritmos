@@ -26,9 +26,9 @@ def app():
     aplicacion.cerrar()
 
 
-def test_G6_cinco_pestanas(app):
-    assert len(app.pestanas) == 5
-    assert app.cuaderno.index("end") == 5
+def test_G6_nueve_pestanas(app):
+    assert len(app.pestanas) == 9
+    assert app.cuaderno.index("end") == 9
     assert app.semilla() == 2026
 
 
@@ -126,6 +126,46 @@ def test_G6_tarea_en_segundo_plano_no_congela_la_ventana(app):
     finally:
         ui.SINCRONO = True
     assert len(p.tabla.filas()) == 3 and app.estado.get() == "Listo."
+
+
+def test_G6_modelo(app):
+    p = app.pestanas["PestanaModelo"]
+    p.ejemplo()
+    p.ejecutar()
+    assert "33/33" in p.veredicto.texto and len(p.tabla.filas()) == 33
+    p.invalida()
+    p.ejecutar()
+    assert p.veredicto.texto.startswith("✗") and "51 no es primo" in p.veredicto.texto
+
+
+def test_G6_validacion(app, monkeypatch):
+    from rsa_edu.interfaz import pestana_validacion as v
+    p = app.pestanas["PestanaValidacion"]
+    p.demostrar()
+    assert p.veredicto_tecnica.texto.startswith("✓ 4/4")
+    monkeypatch.setitem(v.GRUPOS, "solo formatos", ["tests/test_formatos.py"])
+    p.grupo.set("solo formatos")
+    p.ejecutar()
+    assert p.veredicto.texto.startswith("✓") and len(p.tabla.filas()) == 1
+
+
+def test_G6_experimentos(app):
+    p = app.pestanas["PestanaExperimentos"]
+    assert "373 mediciones" in str(p.info.cget("text"))
+    from rsa_edu.interfaz.pestana_experimentos import EXPERIMENTOS
+    for clave in EXPERIMENTOS:
+        p.clave.set(clave)
+        p.mostrar()
+        assert p.veredicto.texto.startswith("✓") and p.tabla.filas()
+        assert p.veredicto_ajustes.texto.startswith("✓")
+
+
+def test_G6_demo_completa(app):
+    p = app.pestanas["PestanaDemo"]
+    p.bits.set("512")
+    p.mensajes.set("2")
+    p.ejecutar()
+    assert "SISTEMA VALIDADO" in p.veredicto.texto and len(p.metricas.filas()) == 4
 
 
 def test_G6_subcomando_cli():

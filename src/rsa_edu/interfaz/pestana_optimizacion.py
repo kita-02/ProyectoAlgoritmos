@@ -114,7 +114,7 @@ def comparar_pipeline(bits: int = 1024, cantidad: int = 10, semilla: int = 2026,
 
 # ---------------------------------------------------------------- ventana
 class PestanaOptimizacion:
-    titulo = "Optimización (base vs optimizado)"
+    titulo = "Optimización"
 
     def __init__(self, padre, app) -> None:
         import tkinter as tk
