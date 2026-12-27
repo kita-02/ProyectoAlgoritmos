@@ -1,0 +1,24 @@
+
+=== 1. Fermat frente a Miller-Rabin en 561 = 3 x 11 x 17 (Carmichael) ===
+  Fermat con bases 2, 5, 7, 13: pasa (lo cree primo)
+  561 - 1 = 2^4 x 35;  Miller-Rabin base 2: 2 es TESTIGO -> compuesto  [OK]
+
+=== 2. Una base sola puede mentir: 2047 = 23 x 89 ===
+  base 2: pasa (mentiroso fuerte);  base 3: testigo -> compuesto  [OK]
+
+=== 3. Límite del modo determinista (12 bases 2..37) ===
+  psi_12 = 318665857834031151167461 (compuesto)
+  bases fijas que mienten: 12/12 -> por eso el modo determinista se niega a responder [OK]
+  Miller-Rabin aleatorio (20 rondas): compuesto [OK]
+
+=== 4. Generación de primos para RSA: criba + Miller-Rabin ===
+   bits candidatos MR con criba MR evitados        ms  cota de error
+   1024         62            7      88.7%     164.8  <= 4^-20 ~ 9.1e-13  mismo primo con/sin criba [OK]
+   2048         25            3      88.0%     823.5  <= 4^-20 ~ 9.1e-13  mismo primo con/sin criba [OK]
+
+Requisitos: exponenciación modular rápida, n impar > 3, fuente aleatoria para las bases.
+Limitaciones: probabilístico por encima de 3,18e23 (error <= 4^-r); no da un certificado
+de primalidad; no factoriza; con bases fijas, un adversario puede construir compuestos que pasan.
+Aplicación: generar p y q de RSA, validar primos recibidos, filtrar candidatos en factorización.
+
+RESULTADO: todas las comprobaciones correctas

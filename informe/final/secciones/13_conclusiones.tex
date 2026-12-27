@@ -1,0 +1,89 @@
+% ================================================================== 13
+\section{Conclusiones y recomendaciones}
+\label{sec:conclusiones}
+
+\subsection{Respuesta a los objetivos}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Objetivos específicos, cómo se cumplieron y dónde está la evidencia.}
+\label{tab:objetivos}
+\begin{tabularx}{\linewidth}{@{}R{4.2cm} Y R{2.6cm}@{}}
+\toprule
+\textbf{Objetivo} & \textbf{Cómo se cumplió} & \textbf{Evidencia}\\
+\midrule
+Formular el problema & Entradas, salidas, variables, restricciones, supuestos, requisitos RF1--RF7 y función objetivo & Sección~\ref{sec:formulacion}\\
+Identificar los fundamentos de computación & Algoritmos, estructuras, arquitectura en capas, invariantes y complejidad, con su lugar en el código & Sección~\ref{sec:fundamentos}\\
+Aplicar la técnica de la especialización & Miller--Rabin para generar primos según FIPS 186-5; RSAES-OAEP interoperable con OpenSSL & Sección~\ref{sec:especializacion}; S-P, O1--O10\\
+Construir el modelo y su correspondencia con el código & Modelo escrito en \texttt{modelo.py}; 33/33 componentes coinciden con la instancia manual & Sección~\ref{sec:modelo}; M1--M6\\
+Implementar al menos dos alternativas por etapa & Seis etapas con dos o tres alternativas cada una & Sección~\ref{sec:diseno-algoritmico}\\
+Justificar la corrección & Invariantes, 510 pruebas (92\,\% de cobertura), oráculos externos y la instancia manual & Sección~\ref{sec:pruebas}\\
+Diseñar experimentos reproducibles & E1--E6 con semilla fija, 373 casos y 0 fallas; corrida desde la interfaz & Sección~\ref{sec:metodologia}\\
+Contrastar teoría y mediciones & 20 de 20 ajustes coinciden con la complejidad teórica & Sección~\ref{sec:resultados}\\
+Documentar la solución & Informe, README, documentación técnica, manuales y bitácora & Anexos\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+El objetivo general se cumplió: la biblioteca resuelve el problema completo, el
+modelo representa el problema y corresponde con el código, y los experimentos
+responden con datos cuánto se reduce el costo del pipeline.
+
+\subsection{Síntesis de hallazgos}
+
+\begin{enumerate}
+  \item Optimizar la generación de primos y el descifrado hace el pipeline RSA
+        entre 2,9 y 5,6 veces más rápido, con la misma clave y los mismos cifrados,
+        y la mejora crece con el tamaño de la clave.
+  \item La criba es la optimización de mayor impacto: evita el 86\,\% de las
+        pruebas de Miller--Rabin, en línea con el 85\,\% que predice el teorema de
+        Mertens, y acelera hasta 5,9 veces la generación de un primo.
+  \item El TCR descifra entre 2,5 y 3,5 veces más rápido y se acerca al límite
+        teórico de 4 a medida que crece la clave.
+  \item La ventana deslizante reduce las multiplicaciones de $1{,}5\,b$ a
+        $1{,}17\,b$; no ayuda al cifrado porque $e = 65537$ es corto.
+  \item Las mediciones confirman el análisis de complejidad: $O(\sqrt n)$ para la
+        división de prueba y $O(n^{1/4})$ para Pollard Rho y Brent.
+  \item La distancia frente a OpenSSL, unas 22 veces, es de implementación y no de
+        algoritmo: con los mismos algoritmos, la aritmética en C es la que falta.
+\end{enumerate}
+
+La conclusión central es que, en RSA, la elección del algoritmo de cada etapa
+cambia el costo varias veces sin cambiar el resultado, y que ese efecto se puede
+predecir con el análisis de complejidad y verificar con experimentos
+reproducibles.
+
+\subsection{Lecciones técnicas}
+
+\begin{itemize}
+  \item \textbf{Medir operaciones además de tiempo.} El conteo no depende de la
+        máquina y separa el costo del algoritmo del costo del intérprete; sin él,
+        la diferencia entre el exponente medido y el teórico habría sido difícil de
+        explicar.
+  \item \textbf{Comparar sobre la misma instancia.} En los algoritmos aleatorizados
+        la variación entre semillas es enorme (de 6,6 a 156 segundos para un primo
+        de 2048 bits); las comparaciones pareadas evitan conclusiones falsas.
+  \item \textbf{Escribir el modelo en el código.} Tener el modelo como datos hizo
+        que la tabla de correspondencia y su verificación no pudieran
+        contradecirse.
+  \item \textbf{Usar una referencia independiente.} \texttt{sympy}, \texttt{pow} y
+        OpenSSL no comparten código con la biblioteca, así que detectan errores que
+        una prueba con valores calculados por ella misma no detectaría; la
+        interoperabilidad con OpenSSL confirma que las claves y el relleno siguen
+        la norma.
+  \item \textbf{Separar la lógica de la interfaz.} Probar cada pestaña sin pantalla
+        permitió crecer la interfaz de cinco a nueve pestañas sin romper lo que ya
+        funcionaba.
+\end{itemize}
+
+\subsection{Trabajo futuro}
+
+\begin{itemize}
+  \item Repetir la corrida definitiva en una máquina dedicada, sin otros procesos,
+        y medir E6 con 4096 bits usando \texttt{gmpy2}.
+  \item Implementar la reducción de Montgomery y comparar su efecto con el de la
+        ventana deslizante.
+  \item Agregar firmas RSASSA-PSS sobre las mismas primitivas.
+  \item Incorporar el método de curvas elípticas (ECM) como tercera alternativa de
+        factorización, para ver el salto frente a Pollard Rho.
+\end{itemize}

@@ -48,6 +48,18 @@
 - Pruebas G7–G10 (`tests/test_interfaz_modelo.py`, `_validacion.py`,
   `_experimentos.py`, `_demo.py`); 490 pruebas en total.
 
+### Entrega final
+**Agregado**
+- `src/rsa_edu/oaep.py`: relleno RSAES-OAEP con SHA-256 (RFC 8017, sección 7.1)
+  sobre RSAEP/RSADP propios; opción `--oaep` en `cifrar` y `descifrar`, casilla
+  «Relleno OAEP» en la pestaña RSA; pruebas O1–O10 (interoperables con OpenSSL en
+  ambos sentidos) y G1. — Emmi
+- `scripts/comparar_openssl.py` y `resultados/openssl/`: tiempos de RSA-2048
+  frente a OpenSSL 3.0 con la misma clave (prueba IO5). — Francesco
+- `informe/final/`: informe final con las 15 secciones de la descripción AG 07
+  (LaTeX y PDF). — Todos (integración: Camila)
+- 510 pruebas en total.
+
 ### Avances 10 y 11 ejecutados desde la interfaz
 **Agregado**
 - Pestaña **Experimentos (A10)**: botón *Correr experimentos* (corrida rápida o

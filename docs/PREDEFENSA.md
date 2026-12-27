@@ -68,7 +68,7 @@ Entradas inválidas para mostrar el manejo de errores (todas terminan con códig
 | Los algoritmos producen resultados válidos | Verificación contra `pow`, `sympy` y OpenSSL en pruebas y experimentos (0 fallas) | ✅ |
 | Las pruebas se completan | `pytest` | ✅ |
 | Los experimentos son reproducibles | Semilla 2026, `metadatos.json`, `scripts/verificar_reproducibilidad.py` | ✅ |
-| El informe identifica los fundamentos de computación | `docs/FUNDAMENTOS_COMPUTACION.md` → pasar a la sección 3 del informe final | ⏳ informe |
+| El informe identifica los fundamentos de computación | Sección 3 del informe final (`informe/final/`) | ✅ |
 | La técnica especializada está implementada y documentada | `docs/TECNICA_AVANZADA.md`, demo y pruebas S-P | ✅ |
 | El modelo es explícito y corresponde con el código | `docs/MODELO_COMPUTACIONAL.md`, `python -m rsa_edu modelo` (33/33) | ✅ |
 | Cada integrante puede explicar y demostrar su contribución | Sección 4 de este documento y `docs/MATRIZ_CONTRIBUCIONES.md` | ⏳ ensayo |
@@ -77,9 +77,9 @@ Entradas inválidas para mostrar el manejo de errores (todas terminan con códig
 
 | Pendiente | Responsable sugerido | Estado |
 |---|---|---|
-| Relleno RSAES-OAEP (PKCS #1 v2.2) y su costo; hoy el RSA es «de libro de texto» | Emmi | Pendiente |
-| Comparación con OpenSSL / biblioteca `cryptography` | Francesco | Pendiente |
-| Informe final con la estructura de **15 secciones de AG 07** (agrega «Fundamentos de computación», «Conocimientos y técnicas de la especialización» y «Modelo computacional» como secciones propias) | Todos | Pendiente: tomar `FUNDAMENTOS_COMPUTACION.md`, `TECNICA_AVANZADA.md`, `MODELO_COMPUTACIONAL.md` y `RESULTADOS_DEFINITIVOS.md` |
+| Relleno RSAES-OAEP (PKCS #1 v2.2) y su costo; hoy el RSA es «de libro de texto» | Emmi | Hecho: `oaep.py`, pruebas O1–O10, `--oaep` |
+| Comparación con OpenSSL / biblioteca `cryptography` | Francesco | Hecho: `scripts/comparar_openssl.py`, `resultados/openssl/` |
+| Informe final con la estructura de **15 secciones de AG 07** (agrega «Fundamentos de computación», «Conocimientos y técnicas de la especialización» y «Modelo computacional» como secciones propias) | Todos | Hecho: `informe/final/` |
 | Presentación final y reflexión individual de aprendizaje | Todos | Pendiente |
 | Completar las entradas 7, 8 y 12 de la bitácora del Grupo 06 (participantes y columnas vacías) | Francesco | Pendiente |
 | Repetir la corrida definitiva en una sola máquina sin otros procesos (ver amenazas a la validez) | Camila | Opcional |

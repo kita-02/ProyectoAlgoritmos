@@ -1,0 +1,263 @@
+% ================================================================== 3
+\section{Fundamentos de computación}
+\label{sec:fundamentos}
+
+Esta sección identifica los fundamentos de computación que sostienen la
+solución y dónde se aplican en el código, en las pruebas y en el análisis.
+
+% ------------------------------------------------------------------ 3.1
+\subsection{Algoritmos y estructuras de datos requeridos}
+\label{sec:conceptos}
+
+\subsubsection{Aritmética modular}
+
+\paragraph{Congruencias.} Dos enteros $a$ y $b$ son congruentes módulo $n$,
+$a \equiv b \pmod n$, si $n \mid (a-b)$. Las operaciones de suma y producto
+son compatibles con la congruencia, de modo que se puede reducir módulo $n$
+después de cada operación sin cambiar el resultado. Esto permite trabajar con
+números de tamaño acotado aunque los exponentes sean enormes.
+
+\paragraph{Máximo común divisor e identidad de Bézout.} El algoritmo de
+Euclides usa $\gcd(a,b) = \gcd(b, a \bmod b)$ y termina en
+$O(\log \min(a,b))$ iteraciones (el peor caso son dos números de Fibonacci
+consecutivos, teorema de Lamé)~\cite{knuth,clrs}. La versión extendida
+obtiene además enteros $x, y$ con $ax + by = \gcd(a,b)$.
+
+\paragraph{Inverso modular.} $a$ tiene inverso módulo $m$ si y solo si
+$\gcd(a, m) = 1$; en ese caso, de $ax + my = 1$ se sigue
+$ax \equiv 1 \pmod m$, es decir, $a^{-1} \equiv x \pmod m$.
+
+\paragraph{Teoremas de Fermat y Euler.} Si $p$ es primo y $p \nmid a$,
+entonces $a^{p-1} \equiv 1 \pmod p$ (Fermat). En general, si
+$\gcd(a,n) = 1$, entonces $a^{\varphi(n)} \equiv 1 \pmod n$ (Euler), donde
+$\varphi(n)$ cuenta los enteros en $[1,n]$ coprimos con $n$. Para dos primos
+distintos, $\varphi(pq) = (p-1)(q-1)$. La función de Carmichael
+$\lambda(pq) = \mathrm{mcm}(p-1, q-1)$ divide a $\varphi(pq)$ y también cumple
+$a^{\lambda(n)} \equiv 1 \pmod n$.
+
+\paragraph{Exponenciación binaria.} Escribiendo $e = \sum_i b_i 2^i$ en
+binario, $a^e = \prod_{b_i = 1} a^{2^i}$. Basta elevar al cuadrado
+$\lfloor\log_2 e\rfloor$ veces y multiplicar una vez por cada bit en 1: el
+costo pasa de $O(e)$ a $O(\log e)$ multiplicaciones modulares~\cite{knuth}. En
+promedio se hacen $1{,}5$ multiplicaciones por bit del exponente.
+
+\paragraph{Exponenciación por ventana deslizante.} Se precalculan las
+potencias impares $a, a^3, \dots, a^{2^k-1}$ y se recorre el exponente de
+izquierda a derecha en bloques de hasta $k$ bits que terminan en 1; cada bloque
+cuesta una sola multiplicación. El número de multiplicaciones baja a
+$\approx b\,(1 + \frac{1}{k+1}) + 2^{k-1}$ para un exponente de $b$ bits, a
+cambio de guardar $2^{k-1}$ potencias~\cite{knuth,hac}.
+
+\subsubsection{Pruebas de primalidad}
+
+\paragraph{División de prueba.} Si $n$ es compuesto, tiene un divisor
+$d \le \sqrt n$. Basta probar 2, 3 y los candidatos de la forma $6k \pm 1$
+(todo primo mayor que 3 tiene esa forma). Es exacta, pero cuesta
+$O(\sqrt n) = O(2^{b/2})$ para $n$ de $b$ bits: crece exponencialmente con el
+número de bits.
+
+\paragraph{Prueba de Fermat y números de Carmichael.} El teorema de Fermat
+sugiere declarar compuesto a $n$ si $a^{n-1} \not\equiv 1 \pmod n$. La prueba
+falla con los \emph{números de Carmichael}, compuestos que cumplen
+$a^{n-1} \equiv 1$ para \emph{todo} $a$ coprimo con $n$; el menor es
+$561 = 3 \cdot 11 \cdot 17$. Por eso no se usa sola.
+
+\paragraph{Miller--Rabin.} Si $p$ es primo impar, las únicas raíces
+cuadradas de 1 módulo $p$ son $\pm 1$. Escribiendo $n-1 = 2^s d$ con $d$
+impar, para todo $a$ coprimo con un primo $n$ se cumple $a^d \equiv 1$ o
+$a^{2^j d} \equiv -1 \pmod n$ para algún $0 \le j < s$. Una base $a$ que
+viola esta condición es un \emph{testigo} de que $n$ es
+compuesto~\cite{miller1976}. Rabin demostró que, para $n$ compuesto impar, a
+lo sumo $1/4$ de las bases no son testigos~\cite{rabin1980}; con $r$ bases
+aleatorias independientes, la probabilidad de declarar primo a un compuesto
+es como máximo $4^{-r}$. Cada ronda cuesta una exponenciación modular: el
+costo total es $O(r\,b\,M(b))$, polinomial en $b$.
+
+\paragraph{Variante determinista.} Con las 12 primeras bases primas
+($2, 3, \dots, 37$) la prueba es exacta para todo
+$n < 3{,}18 \times 10^{23}$~\cite{sorenson2017}. Para cualquier $n$, el
+algoritmo AKS~\cite{aks2004} decide la primalidad en tiempo polinomial
+determinista, aunque en la práctica es mucho más lento que Miller--Rabin.
+
+\paragraph{Criba de primos pequeños.} Al generar un primo aleatorio, la
+mayoría de los candidatos tiene algún factor primo pequeño. Dividir antes por
+los primos menores que una cota $L$ los descarta con divisiones baratas. Por el
+teorema de Mertens, la fracción de impares sin factores primos menores que $L$
+es $\prod_{3 \le p < L}(1 - 1/p)$; para $L = 2000$ vale $0{,}147$, de modo que
+solo el 15\,\% de los candidatos llega a Miller--Rabin.
+
+\subsubsection{Factorización entera}
+
+\paragraph{División de prueba.} Divide sucesivamente entre 2, 3 y $6k \pm 1$
+hasta $\sqrt n$. Su peor caso es un semiprimo balanceado $n = pq$ con
+$p \approx q \approx \sqrt n$, que es precisamente el tipo de módulo que usa
+RSA.
+
+\paragraph{Pollard Rho.} Se itera $x_{i+1} = f(x_i) = x_i^2 + c \bmod n$. Si
+$p$ es el menor factor primo de $n$, la sucesión reducida módulo $p$ toma a
+lo sumo $p$ valores y, si se comporta como aleatoria, repite un valor tras
+$O(\sqrt p)$ pasos esperados por la \emph{paradoja del cumpleaños}. Cuando
+$x_i \equiv x_j \pmod p$, $p$ divide a $\gcd(|x_i - x_j|, n)$. La detección
+de ciclos de Floyd compara $x_i$ con $x_{2i}$ («tortuga y liebre») usando
+memoria constante~\cite{pollard1975}. Como $p \le \sqrt n$, el costo esperado
+es $O(n^{1/4})$ iteraciones. Este análisis es \emph{heurístico}: supone que
+$f$ se comporta como una función aleatoria.
+
+\paragraph{Variante de Brent.} Brent~\cite{brent1980} detecta el ciclo
+comparando $x_i$ con el valor guardado en la última potencia de 2, lo que
+requiere una evaluación de $f$ por paso en lugar de tres. Además acumula el
+producto de las diferencias $|x - y|$ módulo $n$ y calcula un solo mcd por lote
+de pasos. Tiene el mismo orden $O(n^{1/4})$ con una constante menor.
+
+\subsubsection{El criptosistema RSA}
+
+\paragraph{Esquema~\cite{rsa1978}.} Se eligen dos primos distintos $p, q$; se
+calcula $n = pq$; se elige $e$ coprimo con $\varphi(n)$ (o con $\lambda(n)$) y
+se obtiene $d = e^{-1}$ módulo ese valor. La clave pública es $(n, e)$ y la
+privada es $d$. Se cifra con $c = m^e \bmod n$ y se descifra con
+$m = c^d \bmod n$, para $0 \le m < n$.
+
+\paragraph{Corrección.} Como $ed = 1 + t\,\varphi(n)$, por Fermat
+$m^{ed} \equiv m \pmod p$ y $m^{ed} \equiv m \pmod q$ (también si $p \mid m$),
+y por el Teorema Chino del Resto $m^{ed} \equiv m \pmod n$.
+
+\paragraph{Descifrado por el Teorema Chino del Resto.} Con
+$d_p = d \bmod (p-1)$, $d_q = d \bmod (q-1)$ y $q_{inv} = q^{-1} \bmod p$ se
+calculan $m_1 = c^{d_p} \bmod p$ y $m_2 = c^{d_q} \bmod q$ y se recombinan con
+la fórmula de Garner, $m = m_2 + q\,\big(q_{inv}(m_1 - m_2) \bmod p\big)$.
+Son dos exponenciaciones con números de la mitad de bits; con multiplicación
+escolar cada una cuesta la octava parte, y el total, la cuarta parte del
+descifrado directo~\cite{qc1982,hac}.
+
+\paragraph{Seguridad.} Quien factoriza $n$ obtiene $p$, $q$, $\varphi(n)$ y,
+con Euclides extendido, $d$: la seguridad de RSA descansa en la dificultad
+práctica de factorizar. NIST considera que una clave de 2048 bits ofrece
+alrededor de 112 bits de seguridad, y una de 3072, alrededor de
+128~\cite{nist80057}. Además, RSA «de libro de texto» es determinista y
+maleable; en la práctica se usa con relleno OAEP~\cite{rfc8017}
+(Sección~\ref{sec:especializacion}).
+
+\subsubsection{Algoritmos y estructuras de datos en la biblioteca}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Fundamentos algorítmicos y estructuras de datos, dónde se aplican y con qué se comparan.}
+\label{tab:fundamentos-codigo}
+\begin{tabularx}{\textwidth}{@{}R{4.2cm} R{5.0cm} Y@{}}
+\toprule
+\textbf{Fundamento} & \textbf{Dónde se aplica} & \textbf{Alternativa comparada}\\
+\midrule
+Euclides y Euclides extendido & \texttt{aritmetica.mcd}, \texttt{euclides\_extendido}, \texttt{inverso\_modular} & --- (base de todo RSA)\\
+Exponenciación por cuadrados (divide y vencerás sobre los bits) & \texttt{aritmetica.exp\_modular\_rapida} & ingenua $O(e)$ frente a binaria $O(\log e)$\\
+Ventana deslizante con tabla precalculada & \texttt{exp\_modular\_ventana}, \texttt{ventana\_optima} & binaria frente a ventana\\
+Algoritmo aleatorizado de tipo Monte Carlo & \texttt{primalidad.miller\_rabin} & división de prueba (exacta)\\
+Criba de Eratóstenes & \texttt{criba\_eratostenes}, \texttt{pasa\_criba} & generación sin criba\\
+Detección de ciclos (Floyd y Brent) & \texttt{pollard\_rho}, \texttt{pollard\_rho\_brent} & división de prueba\\
+Teorema Chino del Resto (Garner) & \texttt{rsa.descifrar\_crt} & descifrado directo\\
+Pila explícita en lugar de recursión & \texttt{factorizacion.factorizar} & --- (evita el límite de recursión)\\
+Registros inmutables (\texttt{dataclass}, \texttt{frozen}) & \texttt{ClavePublica}, \texttt{ClavePrivada}, \texttt{KeyPair}, \texttt{ConfigPipeline} & ---\\
+Tablas de búsqueda constantes & \texttt{PRIMOS\_PEQUENOS} (303 primos), \texttt{BASES\_DETERMINISTAS} & ---\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------ 3.2
+\subsection{Principios de programación, arquitectura y organización}
+
+\begin{itemize}
+  \item \textbf{Arquitectura en capas.} \texttt{aritmetica} $\rightarrow$
+        \texttt{primalidad} $\rightarrow$ \texttt{factorizacion} $\rightarrow$
+        \texttt{rsa}, \texttt{oaep} $\rightarrow$ \texttt{pipeline}, CLI e interfaz.
+        Cada módulo solo importa capas inferiores, así cada algoritmo se prueba y
+        se mide por separado (Figura~\ref{fig:arquitectura}).
+  \item \textbf{Inyección de dependencias.} El contador de operaciones
+        (\texttt{cont=}) y el generador aleatorio (\texttt{rng=}) se pasan como
+        parámetros: el mismo código sirve para el uso normal, para pruebas
+        reproducibles y para medir, sin variables globales.
+  \item \textbf{Separación entre lógica y presentación.} Cada pestaña de la
+        interfaz tiene funciones puras que se prueban sin pantalla; la ventana
+        solo las llama. La CLI y la interfaz usan las mismas funciones.
+  \item \textbf{Errores explícitos.} Una precondición violada lanza
+        \texttt{ValueError} o \texttt{TypeError} con un mensaje claro; la CLI lo
+        convierte en un mensaje y en el código de salida 1.
+  \item \textbf{Reproducibilidad.} Semillas fijas, rutas relativas, enteros
+        grandes guardados como texto en JSON y \texttt{metadatos.json} con la
+        versión de Python y el hash de la configuración.
+\end{itemize}
+
+% ------------------------------------------------------------------ 3.3
+\subsection{Invariantes, corrección y validación}
+
+La corrección de cada algoritmo se argumenta con un invariante o con un teorema
+(Tabla~\ref{tab:correccion}) y se comprueba en las pruebas. Los invariantes
+principales son tres. En Euclides extendido, $a_0 x_0 + b_0 y_0 = a$ en cada
+iteración. En la exponenciación binaria, $r \cdot b^{e} \equiv B^{E} \pmod m$
+entre iteraciones. En la ventana deslizante, $r \equiv g^{\lfloor E/2^j\rfloor}$
+tras procesar los bits altos. Las precondiciones y poscondiciones de cada
+función pública están en la Tabla~\ref{tab:prepost}.
+
+La validación combina cinco mecanismos independientes:
+\begin{enumerate}
+  \item un \textbf{oráculo externo}: \texttt{pow} de Python, \texttt{sympy} y
+        OpenSSL mediante la biblioteca \texttt{cryptography};
+  \item los \textbf{invariantes de salida}, que no necesitan oráculo
+        (Tabla~\ref{tab:invariantes});
+  \item la \textbf{comparación cruzada} entre las alternativas de cada etapa;
+  \item las \textbf{pruebas por propiedades} con Hypothesis~\cite{hypothesis};
+  \item la \textbf{instancia resuelta a mano}, que el comando
+        \texttt{python -m rsa\_edu modelo} reproduce valor por valor
+        (Sección~\ref{sec:modelo-codigo}).
+\end{enumerate}
+
+% ------------------------------------------------------------------ 3.4
+\subsection{Complejidad temporal y espacial}
+
+El tamaño de la entrada es el número de bits $b$ de $n$ o del exponente, y
+$M(b)$ es el costo de multiplicar dos enteros de $b$ bits: $\Theta(b^2)$ con el
+método escolar, que CPython usa por debajo de unos 2100 bits, y
+$\Theta(b^{1{,}585})$ con Karatsuba, por encima. Los algoritmos sobre el
+\emph{valor} de $n$ (división de prueba y Pollard Rho) son exponenciales en $b$;
+los que operan sobre su \emph{representación} (exponenciación, Miller--Rabin,
+TCR) son polinomiales.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Resumen de complejidad; el detalle por caso está en la Tabla~\ref{tab:complejidad}.}
+\label{tab:complejidad-resumen}
+\begin{tabularx}{\textwidth}{@{}R{3.8cm} R{3.3cm} R{3.3cm} Y@{}}
+\toprule
+\textbf{Algoritmo} & \textbf{Tiempo} & \textbf{Caso promedio} & \textbf{Espacio}\\
+\midrule
+Euclides extendido & $O(b)$ divisiones & igual & $O(1)$ enteros\\
+Exponenciación binaria & $\le 2b$ mult.: $O(b\,M(b))$ & $1{,}5\,b$ mult. & $O(1)$ enteros\\
+Ventana deslizante ($k$) & $b + \frac{b}{k+1} + 2^{k-1}$ mult. & igual & $O(2^{k-1})$ enteros\\
+División de prueba & $O(2^{b/2})$ & sale antes con factores pequeños & $O(1)$\\
+Miller--Rabin ($r$ rondas) & $O(r\,b\,M(b))$ & $\le 4/3$ rondas si es compuesto & $O(1)$\\
+Pollard Rho / Brent & no acotado (\texttt{max\_iter}) & $O(n^{1/4})$ pasos, heurístico & $O(1)$\\
+Descifrado directo / TCR & $O(b\,M(b))$ & TCR: $\approx \frac14$ del directo & $O(1)$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------ 3.5
+\subsection{Relación entre fundamentos y decisiones de implementación}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Decisiones de implementación que se derivan de cada fundamento.}
+\label{tab:fundamento-decision}
+\begin{tabularx}{\textwidth}{@{}R{4.6cm} Y@{}}
+\toprule
+\textbf{Fundamento} & \textbf{Decisión que provocó}\\
+\midrule
+Exponenciación en $O(\log e)$ & Sin ella RSA es inviable: con un $d$ de 2048 bits, la ingenua haría del orden de $2^{2048}$ productos.\\
+Cota $4^{-r}$ de Rabin & $r = 20$ rondas por defecto; bases aleatorias por encima de $\psi_{12} \approx 3{,}18\cdot10^{23}$.\\
+Densidad de los primos ($\approx 1/\ln n$) y teorema de Mertens & Criba previa con los primos menores que 2000: evita $\approx 85\,\%$ de las exponenciaciones al generar primos.\\
+Paradoja del cumpleaños & Pollard Rho, en lugar de la división de prueba, para el ataque.\\
+Costo superlineal de $M(b)$ & TCR: dos exponenciaciones de $b/2$ bits en vez de una de $b$ bits.\\
+Límite de recursión de Python & Pila explícita en \texttt{factorizar}.\\
+Enteros de 53 bits en otras herramientas que leen JSON & Enteros grandes guardados como texto en \texttt{formatos.py}.\\
+Costo fijo del intérprete por operación & Medir también operaciones, no solo tiempo; prototipo con \texttt{gmpy2} para separar algoritmo e implementación.\\
+\bottomrule
+\end{tabularx}
+\end{table}

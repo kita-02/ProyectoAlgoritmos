@@ -357,8 +357,31 @@ Anexo C del informe (`informe/entrega2/`).
 
 ---
 
-## Próximos pasos (entrega final)
+## 23/12/2026 — Entrega final: OAEP, comparación con OpenSSL e informe final
 
-- Relleno OAEP (PKCS #1 v2.2) y su costo.
-- Comparación de tiempos con OpenSSL.
-- Informe final con la estructura de 15 secciones de AG 07, presentación y defensa individual.
+**Avance**
+- `oaep.py`: relleno RSAES-OAEP con SHA-256 (RFC 8017) sobre las primitivas
+  propias; OpenSSL descifra nuestros criptogramas y nosotros los suyos, también
+  con una clave generada por OpenSSL. Pruebas O1–O10 y opción `--oaep` de la
+  CLI. — EH
+- `scripts/comparar_openssl.py`: con RSA-2048, OpenSSL descifra unas 22 veces
+  más rápido que nuestra mejor variante (TCR + ventana) y genera la clave unas
+  3 veces más rápido; nuestro TCR en Python supera a `pow()` de C sin TCR.
+  Prueba IO5. — FC
+- Informe final con las 15 secciones de la descripción AG 07
+  (`informe/final/`). — Todos (integración CF)
+
+**Decisiones**
+- OAEP se implementa como una capa sobre RSAEP/RSADP: el modelo y los
+  experimentos siguen midiendo la primitiva, que es donde están los algoritmos.
+- La comparación con OpenSSL usa la misma clave y los mismos mensajes, y
+  verifica que los resultados coincidan antes de medir.
+
+**Evidencia:** `src/rsa_edu/oaep.py`, `tests/test_oaep.py`,
+`scripts/comparar_openssl.py`, `resultados/openssl/`, `informe/final/`.
+
+---
+
+## Pendiente
+
+- Presentación final, reflexión individual de aprendizaje y defensa individual.

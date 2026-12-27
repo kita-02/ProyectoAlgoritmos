@@ -32,6 +32,7 @@ integrante:
 | **Avance 9** (validación final y técnica avanzada) | pruebas de escala de aritmética (S-A), `FUNDAMENTOS_COMPUTACION.md` | **técnica avanzada** (MR para generar primos), demo y pruebas S-P; pestaña **Validación** (G8) | pruebas de escala de factorización (S-F) | pruebas de escala de RSA (S-R), interoperabilidad con OpenSSL (IO1–IO4) |
 | **Avance 10** (experimentos definitivos) | — | — | corrida definitiva E1–E6, figuras, ajustes y discusión; pestaña **Experimentos** (G9) con la corrida desde la interfaz (`corrida_experimentos.py`, G11) | — |
 | **Avance 11** (predefensa) | demo completa (I8), esta matriz, predefensa, bitácora, CHANGELOG; pestaña **Demo completa** (G10) con el flujo de ejecución en diagrama | — | — | ventana con nueve pestañas (G6) |
+| **Entrega final** | comparación de tiempos con OpenSSL (`comparar_openssl.py`, IO5) | — | integración del informe final (`informe/final/`) | relleno RSAES-OAEP (`oaep.py`, O1–O10, `--oaep`, casilla en la pestaña RSA) |
 
 Los commits de los avances 8 a 11 se publican al subir los paquetes de la
 Entrega 3, cada uno desde la cuenta de su autor.

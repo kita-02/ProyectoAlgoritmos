@@ -1,0 +1,46 @@
+% ================================================================== 1
+\section{Resumen}
+\label{sec:resumen}
+
+RSA se construye sobre tres problemas de teoría de números: decidir si un
+número es primo, para generar las claves; calcular potencias modulares grandes,
+para cifrar y descifrar; y factorizar enteros, que es el ataque del que depende
+su seguridad. Cada uno admite algoritmos con costos muy distintos. El proyecto
+desarrolla una biblioteca educativa en Python, \texttt{rsa\_edu}, que implementa
+desde cero, para cada etapa del pipeline RSA, una alternativa base y una
+alternativa optimizada, y determina experimentalmente cuánto se reduce el costo
+del pipeline sin cambiar su resultado.
+
+El problema se expresa como un modelo computacional explícito: entradas
+$(p, q, e, m, \theta)$, variables $n$, $\varphi(n)$, $\lambda(n)$, $d$,
+$d_p$, $d_q$, $q_{inv}$, $c$ y $m'$, restricciones de primalidad, coprimalidad
+y rango, y la función objetivo de minimizar el costo de la alternativa elegida
+sujeto a que el resultado sea el correcto, $\mathrm{Dec}(\mathrm{Enc}(m)) = m$.
+El modelo está escrito en el propio código, y su correspondencia con la
+implementación se comprueba de forma automática sobre la instancia resuelta a
+mano $p = 61$, $q = 53$, $e = 17$, $m = 65$: coinciden los 33 componentes.
+
+Se comparan la exponenciación binaria con la ventana deslizante; la división de
+prueba con Miller--Rabin, aleatorio y determinista; la generación de primos con
+y sin criba; el descifrado directo con el Teorema Chino del Resto; y, para el
+ataque, la división de prueba con Pollard Rho con detección de ciclos de Floyd y
+de Brent. La técnica avanzada central es la primalidad probabilística de
+Miller--Rabin aplicada a la generación de claves según FIPS~186-5; las
+primitivas siguen PKCS~\#1~v2.2 y el relleno RSAES-OAEP es interoperable con
+OpenSSL. La corrección se verifica con 510 pruebas automatizadas (92\,\% de
+cobertura), que incluyen casos límite, adversos, de escala hasta 8192 bits y de
+interoperabilidad, contra referencias externas como \texttt{pow},
+\texttt{sympy} y OpenSSL.
+
+La corrida experimental definitiva midió 373 casos con 0 fallas, y los 20 ajustes
+por mínimos cuadrados coinciden con el análisis de complejidad: la división de
+prueba crece como $O(\sqrt n)$ y Pollard Rho como $O(n^{1/4})$; la ventana baja
+de $1{,}506$ a $1{,}172$ multiplicaciones por bit; la criba evita el 86\,\% de
+las pruebas de Miller--Rabin, frente al 85\,\% que predice la teoría; y el TCR
+descifra entre 2,5 y 3,5 veces más rápido. Con la misma clave y los mismos
+cifrados, el pipeline optimizado es 2,9 veces más rápido con claves de 512 bits,
+4,1 con 1024 y 5,6 con 2048. La conclusión central es que optimizar la generación
+de primos y el descifrado reduce varias veces el costo total de RSA, y que la
+mejora crece con el tamaño de la clave; el cifrado con $e = 65537$ ya es barato y
+no se beneficia. La distancia que queda frente a OpenSSL, unas 22 veces, se debe
+a la implementación de la aritmética y no al algoritmo.

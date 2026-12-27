@@ -1,0 +1,305 @@
+% ================================================================== 4
+\section{Conocimientos y técnicas de la especialización}
+\label{sec:especializacion}
+
+La especialización de la línea es la \textbf{criptografía de clave pública y la
+teoría computacional de números}. Esta sección presenta la técnica avanzada
+central, las herramientas y normas especializadas, los criterios con que se
+eligieron, cómo se integran en la solución y sus límites.
+
+% ------------------------------------------------------------------ 4.1
+\subsection{Técnica avanzada central: primalidad probabilística para generar claves RSA}
+\label{sec:tecnica}
+
+La técnica que sostiene todo el sistema es la \textbf{prueba de primalidad de
+Miller--Rabin}~\cite{miller1976,rabin1980} usada para \textbf{generar los primos
+de RSA}. Sin ella no se pueden crear claves de 2048 bits en un tiempo razonable:
+la división de prueba necesitaría del orden de $2^{1024}$ divisiones por cada
+candidato primo. En la biblioteca la técnica tiene cuatro piezas, todas en
+\texttt{primalidad.py}:
+
+\begin{table}[htbp]
+\centering\small
+\caption{Piezas de la técnica avanzada en la biblioteca.}
+\label{tab:piezas-tecnica}
+\begin{tabularx}{\textwidth}{@{}R{3.4cm} R{4.8cm} Y@{}}
+\toprule
+\textbf{Pieza} & \textbf{Función} & \textbf{Qué hace}\\
+\midrule
+Miller--Rabin aleatorio & \texttt{miller\_rabin(n, rondas=20, rng)} & $r$ bases al azar en $[2, n-2]$; error $\le 4^{-r}$\\
+Miller--Rabin determinista & \texttt{miller\_rabin\_determinista(n)} & 12 bases fijas $2, 3, \dots, 37$; exacto para $n < \psi_{12} \approx 3{,}18\cdot10^{23}$~\cite{sorenson2017}\\
+Fachada & \texttt{es\_primo(n)} & Determinista bajo $\psi_{12}$ y aleatorio por encima\\
+Generación de primos & \texttt{generar\_primo(b, rng, criba=True)} & Candidato impar de $b$ bits $\rightarrow$ criba con los primos menores que 2000 $\rightarrow$ \texttt{es\_primo}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Se escribe $n - 1 = 2^s d$ con $d$ impar. Si $n$ es primo, para toda base $a$ se
+cumple $a^d \equiv 1$ o $a^{2^j d} \equiv -1 \pmod n$ para algún $0 \le j < s$,
+porque las únicas raíces cuadradas de 1 módulo un primo son $\pm1$. Una base que
+no cumple ninguna de las dos condiciones es un \emph{testigo} de que $n$ es
+compuesto, y si $n$ es compuesto, a lo más la cuarta parte de las bases
+mienten~\cite{rabin1980}. El script \texttt{scripts/demo\_tecnica\_avanzada.py}
+demuestra la técnica y comprueba cada punto por sí mismo:
+
+\lstinputlisting[style=datosancho, caption={Salida de \texttt{python scripts/demo\_tecnica\_avanzada.py}.}]{salidas/tecnica.txt}
+
+La técnica se evaluó en distintas instancias. En el experimento E1, Miller--Rabin
+es 77 veces más rápido que la división de prueba con 40 bits y 949 veces con 48
+bits; por debajo de unos 24 bits la división es más rápida. En E5, la criba evita
+el 86,4\,\% de las llamadas a Miller--Rabin y genera primos de 2048 bits 5,9 veces
+más rápido, dando el mismo primo. En la prueba de escala S-P6, una sola ronda se
+equivocó con 55 de los 82\,016 compuestos impares menores que 200\,000, una tasa de
+0,067\,\%, muy por debajo de la cota de peor caso del 25\,\%~\cite{dlp1993}.
+
+% ------------------------------------------------------------------ 4.2
+\subsection{Herramientas, bibliotecas y metodologías especializadas}
+
+\paragraph{Normas.} RSA como algoritmo es uno solo; lo que tiene versiones son
+las \textbf{normas} que establecen cómo usarlo de forma correcta y segura. El
+proyecto sigue dos:
+
+\begin{table}[htbp]
+\centering\small
+\caption{Normas aplicadas en cada parte del sistema.}
+\label{tab:estandares}
+\begin{tabularx}{\textwidth}{@{}R{3.0cm} R{3.4cm} Y@{}}
+\toprule
+\textbf{Parte} & \textbf{Norma} & \textbf{Qué se toma}\\
+\midrule
+Generación de claves aleatorias & \textbf{NIST FIPS 186-5}~\cite{fips186}, apéndice A.1 & $e = 65537$; $p$ y $q$
+de $b/2$ bits con los dos bits altos en 1; $\gcd(e,p-1)=\gcd(e,q-1)=1$;
+$|p-q| > 2^{b/2-100}$; $d = e^{-1} \bmod \lambda(n)$ con $d > 2^{b/2}$.\\
+Primitivas & \textbf{PKCS \#1 v2.2} (RFC 8017)~\cite{rfc8017}, sección 5 & RSAEP
+($c = m^e \bmod n$) y RSADP ($m = c^d \bmod n$), incluido el descifrado con la
+representación $(p, q, d_P, d_Q, q_{inv})$ de la clave privada.\\
+Relleno & \textbf{PKCS \#1 v2.2}, RSAES-OAEP (sección 7.1) & $EM = \texttt{0x00} \,\|\, \mathit{maskedSeed} \,\|\, \mathit{maskedDB}$ con MGF1-SHA-256; mensajes de hasta $k - 2h_{Len} - 2$ bytes (190 con 2048 bits); un único error de descifrado.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Relleno RSAES-OAEP.} RSA sin relleno es determinista y maleable: el
+mismo mensaje da siempre el mismo criptograma, y $c \cdot 2^e$ descifra a $2m$.
+OAEP~\cite{rfc8017} lo evita transformando el mensaje antes de RSAEP con una
+semilla aleatoria y dos máscaras MGF1, de modo que el mismo texto da un
+criptograma distinto cada vez (Algoritmo~\ref{alg:oaep}). \texttt{oaep.py}
+implementa el esquema completo sobre las primitivas propias; solo la función
+hash, SHA-256, viene de \texttt{hashlib}. OAEP no cambia la aritmética: por eso
+el modelo y los experimentos estudian la primitiva, y el relleno es una capa
+encima.
+
+\paragraph{Herramientas.}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Herramientas candidatas por necesidad, selección y estado final.}
+\label{tab:herramientas}
+\begin{tabularx}{\textwidth}{@{}l R{3.3cm} Y R{2.4cm}@{}}
+\toprule
+\textbf{Necesidad} & \textbf{Candidatas} & \textbf{Selección y motivo} & \textbf{Estado final}\\
+\midrule
+Lenguaje & Python, C++, Rust & \textbf{Python}: \texttt{int} de precisión arbitraria nativo (C2, C5). & En uso (3.10--3.13)\\
+Enteros grandes & \texttt{int} nativo, \textbf{gmpy2} (GMP), python-flint & \texttt{int} para el núcleo (C2); \textbf{gmpy2} como tecnología emergente \emph{opcional}. & Integrado (opcional)\\
+Oráculo & SymPy, PARI/GP, SageMath & \textbf{SymPy}: se instala con \texttt{pip} (C3). & En pruebas y experimentos\\
+Pruebas & unittest, \textbf{pytest}, \textbf{Hypothesis} & \textbf{pytest} (fixtures, parametrización) + \textbf{Hypothesis} (pruebas por propiedades). & 510 pruebas\\
+Medición & \texttt{timeit}, pytest-benchmark, \texttt{perf\_counter} + \texttt{tracemalloc} & Script propio: control total de métricas y salida CSV. & \texttt{benchmark.py}\\
+Análisis y gráficos & pandas, matplotlib, seaborn & \textbf{pandas + matplotlib}: PDF vectorial para LaTeX. & \texttt{graficar.py}\\
+Aleatoriedad & \texttt{random}, \texttt{secrets} & \texttt{random.Random(semilla)} en experimentos y pruebas. & En uso\\
+Interfaz gráfica & \textbf{Tkinter}, PyQt, Streamlit & \textbf{Tkinter}: viene con Python, no requiere instalar nada más (C3, C5). & 9 pestañas\\
+Versiones / CI & Git + GitHub, GitHub Actions & Git + GitHub; \textbf{GitHub Actions} ejecuta las pruebas en cada \emph{push}. & Activo\\
+Documentación & LaTeX (Overleaf), Markdown & LaTeX para informes; Markdown para README y documentación técnica. & En uso\\
+Interoperabilidad & OpenSSL (\texttt{cryptography}), PyCryptodome & \textbf{cryptography}: enlaza con OpenSSL, la implementación de referencia del sector. & Pruebas IO1--IO5, O3--O6\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\begin{table}[htbp]
+\centering\small
+\caption{Herramientas especializadas, para qué se usan y cómo se integran.}
+\label{tab:herramientas-esp}
+\begin{tabularx}{\textwidth}{@{}R{2.6cm} Y R{3.0cm} R{3.3cm}@{}}
+\toprule
+\textbf{Herramienta} & \textbf{Para qué se usa} & \textbf{Criterio} & \textbf{Integración}\\
+\midrule
+Implementación propia (\texttt{int} nativo) & Núcleo de Miller--Rabin, generación de primos, TCR y OAEP & Valor educativo: el algoritmo es visible y se cuentan sus operaciones & \texttt{primalidad.py}, \texttt{rsa.py}, \texttt{oaep.py}\\
+\texttt{gmpy2} (GMP)~\cite{gmpy2} & Exponenciación en C para separar costo algorítmico y costo del intérprete & Rendimiento; opcional & \texttt{pipeline --gmpy2}, \texttt{prototipo\_gmpy2.py}\\
+\texttt{sympy} & Oráculo independiente (\texttt{isprime}, BPSW; \texttt{factorint}) & No comparte código con la biblioteca & \texttt{tests/}, \texttt{benchmark.py}\\
+OpenSSL (vía \texttt{crypto\-graphy})~\cite{openssl,cryptography} & Interoperabilidad de claves y de OAEP; comparación de rendimiento & Implementación profesional de referencia & IO1--IO5, O3--O6, \texttt{comparar\_openssl.py}\\
+pytest~\cite{pytest} e Hypothesis~\cite{hypothesis} & Pruebas parametrizadas y por propiedades con reducción al contraejemplo mínimo & Metodología especializada de verificación & \texttt{test\_propiedades.py}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------ 4.3
+\subsection{Criterios de selección y pertinencia}
+
+Cada herramienta se evaluó con seis criterios:
+
+\begin{enumerate}
+  \item[C1] \textbf{Pertinencia} para el problema (¿resuelve una necesidad real del proyecto?).
+  \item[C2] \textbf{Valor educativo}: no debe ocultar los algoritmos que el curso exige implementar.
+  \item[C3] \textbf{Reproducibilidad y portabilidad}: instalación con \texttt{pip}, sin compilar ni rutas absolutas, en Linux y Windows.
+  \item[C4] \textbf{Madurez y documentación} oficial.
+  \item[C5] \textbf{Curva de aprendizaje} para el equipo en el tiempo del semestre.
+  \item[C6] \textbf{Rendimiento}, cuando la herramienta participa en las mediciones.
+\end{enumerate}
+
+La decisión técnica más relevante es la aritmética de enteros grandes, porque
+afecta directamente a las mediciones. Valoración del grupo (1 = malo,
+5 = excelente), ponderada:
+
+\begin{table}[htbp]
+\centering\small
+\caption{Matriz de decisión ponderada para la aritmética de enteros grandes.}
+\label{tab:decision}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+\textbf{Criterio} & \textbf{Peso} & \texttt{int} nativo & \texttt{gmpy2} & \texttt{python-flint}\\
+\midrule
+C2 Valor educativo (algoritmo visible) & 0,30 & 5 & 3 & 2\\
+C3 Reproducibilidad / instalación & 0,20 & 5 & 4 & 3\\
+C4 Madurez y documentación & 0,15 & 5 & 4 & 3\\
+C5 Curva de aprendizaje & 0,15 & 5 & 4 & 2\\
+C6 Rendimiento & 0,20 & 2 & 5 & 5\\
+\midrule
+\textbf{Puntaje ponderado} & 1,00 & \textbf{4,40} & 3,90 & 2,95\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Decisión:} el núcleo usa \texttt{int} nativo. \texttt{gmpy2}
+se integró como \emph{backend opcional} del pipeline (\texttt{--gmpy2}) y en un
+prototipo comparativo: el código funciona sin él y sirve para separar el costo
+\emph{algorítmico} del costo \emph{de implementación}. La decisión se confirmó
+con los datos: \texttt{gmpy2} es unas 12 veces más rápido que nuestras
+exponenciaciones (\texttt{scripts/prototipo\_gmpy2.py}), pero ocultaría el algoritmo,
+que es lo que el proyecto estudia.
+
+
+\paragraph{Pertinencia de la técnica.} Miller--Rabin es pertinente porque es la
+técnica que usan las normas para generar los primos de RSA (FIPS~186-5,
+apéndice B.3~\cite{fips186}): es polinomial, su error es controlable y, a
+diferencia de la prueba de Fermat, no la engañan los números de Carmichael. Los
+métodos exactos, como AKS~\cite{aks2004} o ECPP, dan un certificado, pero son
+mucho más lentos para generar claves. La Tabla~\ref{tab:estado-arte} ubica cada
+alternativa implementada frente al estado del arte.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Estado del arte y papel de cada alternativa en el proyecto. $b$: bits de $n$;
+$L_n[\alpha, c] = \exp\!\big((c+o(1))(\ln n)^\alpha(\ln\ln n)^{1-\alpha}\big)$.}
+\label{tab:estado-arte}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright}p{3.4cm} >{\raggedright}p{2.2cm} >{\raggedright}p{3.0cm} Y@{}}
+\toprule
+\textbf{Algoritmo} & \textbf{Tipo} & \textbf{Costo} & \textbf{Papel en el proyecto}\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Primalidad}}\\
+División de prueba & Exacto & $O(2^{b/2})$ & \textbf{Implementado}: primera alternativa.\\
+Fermat & Probabilístico & $O(b\,M(b))$ por base & Descartado: falla con Carmichael.\\
+Miller--Rabin & Probabilístico & $O(r\,b\,M(b))$ & \textbf{Implementado}: segunda alternativa.\\
+MR con 12 bases fijas & Exacto (acotado) & $O(12\,b\,M(b))$ & \textbf{Implementado} (modo determinista).\\
+Baillie--PSW & Probabilístico & $O(b\,M(b))$ & No se implementa~\cite{bw1980}.\\
+AKS & Exacto & polinomial, muy lento & Solo como referencia teórica~\cite{aks2004}.\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Factorización}}\\
+División de prueba & Exacto & $O(\sqrt n)$ & \textbf{Implementado}: primera alternativa.\\
+Pollard Rho (Floyd) & Aleatorizado & $O(n^{1/4})$ esperado & \textbf{Implementado}.\\
+Pollard Rho (Brent) & Aleatorizado & $O(n^{1/4})$, menor constante & \textbf{Implementado}~\cite{brent1980}.\\
+Curvas elípticas (ECM) & Aleatorizado & $L_p[1/2, \sqrt 2]$ & Fuera de alcance~\cite{lenstra1987}.\\
+Criba del cuerpo de números & Heurístico & $L_n[1/3, 1{,}923]$ & Fuera de alcance; récords públicos (RSA-240, 795 bits)~\cite{boudot2020}.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------ 4.4
+\subsection{Integración en la solución}
+
+La técnica se integra en tres lugares del pipeline:
+\begin{enumerate}
+  \item \textbf{Generación de claves:} \texttt{rsa.generar\_claves\_aleatorias}
+        llama a \texttt{generar\_primo}, que filtra con la criba y prueba con
+        \texttt{es\_primo}; las condiciones de FIPS~186-5 se comprueban después.
+  \item \textbf{Validación de entradas:} \texttt{rsa.generar\_claves(p, q, e)}
+        rechaza con \texttt{ValueError} un $p$ o un $q$ compuestos.
+  \item \textbf{Factorización:} \texttt{factorizar} decide con \texttt{es\_primo}
+        si un cofactor ya es primo o hay que seguir partiéndolo.
+\end{enumerate}
+Las herramientas externas se integraron como se resume a continuación, con
+las dificultades encontradas y sus soluciones:
+
+\begin{table}[htbp]
+\centering\small
+\caption{Cómo se aprendió e integró cada herramienta.}
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule
+\textbf{Herramienta} & \textbf{Aprendizaje} & \textbf{Integración y evidencia}\\
+\midrule
+pytest & Documentación oficial; pruebas parametrizadas y \emph{fixtures} con semilla fija & \texttt{pytest.ini} (\texttt{pythonpath = src tests}); un archivo por componente\\
+Hypothesis & Documentación y artículo~\cite{hypothesis}; estrategias \texttt{integers} y \texttt{settings} & \texttt{tests/\allowbreak test\_propiedades.py}: Bézout, inverso, ida y vuelta RSA, primo determinista\\
+SymPy & Funciones \texttt{isprime} y \texttt{factorint} como oráculo & Pruebas P1, F2 y columna \texttt{ok} de los experimentos; nunca dentro de \texttt{src/}\\
+gmpy2 & Comparar \texttt{powmod} con \texttt{pow} y con la implementación propia & \texttt{prototipo\_gmpy2.py}; \texttt{ConfigPipeline\allowbreak(gmpy2=True)}; prueba I1\\
+GitHub Actions & Sintaxis de \emph{workflows} y matrices de versiones & \texttt{.github/\allowbreak workflows/\allowbreak pruebas.yml}: Ubuntu y Windows, Python 3.10, 3.12 y 3.13\\
+\texttt{tracemalloc}, \texttt{perf\_counter}, \texttt{gc} & Documentación de Python; separar conteo y cronometraje & \texttt{benchmark.medir}\\
+pandas, matplotlib & Tablas dinámicas y gráficos vectoriales & \texttt{graficar.py}, \texttt{ajuste\_complejidad.py}\\
+cryptography (OpenSSL) & Documentación oficial: \texttt{RSAPrivateNumbers}, relleno OAEP con MGF1 & \texttt{test\_interoperabilidad.py}, \texttt{test\_oaep.py}, \texttt{comparar\_openssl.py}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Dificultades encontradas al adoptar las herramientas.}
+\label{tab:dificultades-stack}
+\begin{tabularx}{\textwidth}{@{}R{4.6cm} Y@{}}
+\toprule
+\textbf{Dificultad} & \textbf{Solución}\\
+\midrule
+Tildes y símbolos mal mostrados en la consola de Windows & La CLI y los scripts fuerzan la salida en UTF-8 (\texttt{sys.stdout.reconfigure}).\\
+En Windows, \texttt{python} o \texttt{pip} no se reconocen & Instalar Python marcando \emph{Add python.exe to PATH}; usar \texttt{py -m pip}.\\
+PowerShell bloquea la activación del entorno virtual & \texttt{Set-ExecutionPolicy} \texttt{-Scope CurrentUser} \texttt{RemoteSigned}, o trabajar sin entorno virtual con \texttt{py -m}.\\
+\texttt{pip install -e} sin el punto final & El comando correcto es \texttt{py -m pip install -e .} (instala el proyecto de la carpeta actual).\\
+Contador de operaciones alteraba los tiempos medidos & Conteo en una ejecución aparte; cronometraje sin contador y con el recolector de basura desactivado.\\
+\texttt{tracemalloc} hace muy lenta la ejecución & Se usa solo en la ejecución de conteo, nunca en las cronometradas.\\
+Hypothesis marcaba pruebas lentas como fallidas & \texttt{settings(deadline=None)} en las pruebas con enteros grandes.\\
+\texttt{gmpy2} puede no instalarse en algunas versiones de Python & Es opcional: el proyecto y las pruebas funcionan sin él.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------ 4.5
+\subsection{Limitaciones y condiciones de aplicación}
+
+\begin{itemize}
+  \item \textbf{Es probabilística} por encima de $\psi_{12}$: «primo» significa
+        «primo con error $\le 4^{-20}$». «Compuesto», en cambio, siempre es seguro.
+  \item \textbf{No da un certificado de primalidad}, como ECPP o AKS, ni dice
+        cuáles son los factores: solo responde sí o no.
+  \item \textbf{Con bases fijas es atacable}: existen compuestos construidos para
+        engañar a un conjunto fijo de bases, y $\psi_{12}$ es el ejemplo. Por eso
+        las bases fijas solo se usan donde está demostrado que bastan.
+  \item \textbf{Costo cúbico en los bits}: cada ronda es $O(b^3)$ con
+        multiplicación escolar y hacen falta del orden de $b$ candidatos;
+        generar un primo de 2048 bits en Python puro toma segundos (E5).
+  \item \textbf{La criba solo ayuda en la generación}: si el número ya es primo,
+        no ahorra nada.
+  \item \textbf{OAEP} admite mensajes de hasta 190 bytes con una clave de 2048
+        bits; un texto más largo se parte en bloques independientes.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Condiciones en que conviene cada variante de la técnica.}
+\label{tab:aplicacion-tecnica}
+\begin{tabularx}{\textwidth}{@{}R{4.3cm} R{4.2cm} Y@{}}
+\toprule
+\textbf{Situación} & \textbf{Variante recomendada} & \textbf{Motivo}\\
+\midrule
+Generar $p$ y $q$ de RSA (512--4096 bits) & \texttt{generar\_primo} con criba + Miller--Rabin & La más rápida; error despreciable\\
+Verificar un número menor que $3{,}18\cdot10^{23}$ & \texttt{miller\_rabin\_determinista} & Exacta con 12 exponenciaciones\\
+Número pequeño ($< 2^{24}$) & \texttt{division\_tentativa} & Más rápida que Miller--Rabin en E1\\
+Entrada elegida por un adversario & \texttt{miller\_rabin} con bases aleatorias & No se puede preparar un compuesto contra bases desconocidas\\
+Se necesita una prueba formal & Fuera de alcance (ECPP, AKS) & Miller--Rabin no certifica\\
+\bottomrule
+\end{tabularx}
+\end{table}

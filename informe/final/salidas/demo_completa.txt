@@ -1,0 +1,23 @@
+1. Preparar la instancia (clave de 1024 bits, semilla 2026)
+   clave y 5 mensajes guardados en resultados/demo (84 ms)
+2. Cargar y validar los archivos
+  [OK]    la clave leída es igual a la generada
+  [OK]    los mensajes leídos son iguales
+  [OK]    n tiene exactamente 1024 bits
+3-4. Ejecutar las alternativas y verificar contra referencias
+  [OK]    p es primo (Miller-Rabin = referencia sympy)
+  [OK]    q es primo (Miller-Rabin = referencia sympy)
+  [OK]    n NO es primo (Miller-Rabin determina compuesto)
+  [OK]    modo determinista exacto en 2^61 - 1
+  [OK]    mensaje 0: binaria = ventana = pow, y directo = TCR = m
+  [OK]    mensaje 1: binaria = ventana = pow, y directo = TCR = m
+  [OK]    mensaje 2: binaria = ventana = pow, y directo = TCR = m
+  [OK]    mensaje 3: binaria = ventana = pow, y directo = TCR = m
+  [OK]    mensaje 4: binaria = ventana = pow, y directo = TCR = m
+5. Ataque a una clave pequeña (48 bits)
+  [OK]    d recuperado descifra igual que la clave real (8.5 ms)
+6. Registrar métricas
+   resultados/demo/metricas.csv y resultados/demo/resumen.md
+   descifrado: directo 6.37 ms, TCR 2.92 ms (2.18x)
+
+RESULTADO: 13/13 verificaciones correctas -> SISTEMA VALIDADO

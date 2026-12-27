@@ -1,0 +1,61 @@
+% ================================================================== 2
+\newpage
+\section{Introducción}
+\label{sec:introduccion}
+
+El tema asignado al grupo es la \textbf{biblioteca educativa de teoría de
+números y cifrado}, con el título \emph{«Optimización del pipeline de ejecución
+para el sistema criptográfico RSA»}. El contexto es la enseñanza de la
+criptografía de clave pública: RSA~\cite{rsa1978} se presenta en pocas líneas
+($c = m^e \bmod n$), pero cada etapa de su ejecución esconde un algoritmo de
+teoría de números cuyo costo decide si el sistema es práctico. La biblioteca
+está dirigida a estudiantes que necesitan comprender esos fundamentos: en lugar
+de usar RSA como caja negra, permite ejecutar cada algoritmo por separado,
+observar los valores intermedios y comparar el costo de distintas alternativas
+frente al mismo problema.
+
+La motivación es doble. Desde el punto de vista algorítmico, RSA reúne en un solo
+sistema problemas con comportamientos muy distintos: algoritmos exponenciales en
+el número de bits, como la división de prueba; aleatorizados, como Miller--Rabin
+y Pollard Rho; y polinomiales con constantes que importan, como la
+exponenciación modular. Desde el punto de vista práctico, la seguridad de RSA
+descansa en que factorizar sea mucho más caro que generar las claves, y ver esa
+asimetría con datos propios es la mejor forma de entenderla.
+
+RSA ejecuta un \emph{pipeline} de etapas: generar dos primos grandes, construir
+las claves, cifrar y descifrar. El problema que aborda el proyecto es
+\textbf{determinar, con un modelo explícito y con experimentos reproducibles,
+cuánto se reduce el costo de ese pipeline al reemplazar en cada etapa una
+alternativa base por una optimizada, sin alterar el resultado}.
+
+El objetivo general es desarrollar y evaluar experimentalmente esa biblioteca,
+aplicando fundamentos de computación, la técnica de la especialización y un
+modelo matemático del problema. Los objetivos específicos son formular el
+problema con sus entradas, salidas, restricciones, supuestos y función
+objetivo; identificar los fundamentos de computación que lo sostienen; aplicar
+la primalidad probabilística como técnica central de la línea; construir un
+modelo computacional y comprobar su correspondencia con el código; implementar
+al menos dos alternativas comparables en cada etapa; justificar su corrección
+con invariantes, pruebas y una instancia resuelta a mano; diseñar experimentos
+reproducibles de tiempo, operaciones y memoria; contrastar la teoría con las
+mediciones; y documentar la arquitectura, las decisiones y las limitaciones.
+
+El alcance comprende la aritmética modular, las pruebas de primalidad, la
+generación de primos, la factorización entera como ataque, las claves según
+FIPS~186-5~\cite{fips186}, las primitivas y el relleno RSAES-OAEP de PKCS~\#1
+v2.2~\cite{rfc8017}, una interfaz gráfica y una línea de comandos. Los tamaños
+van hasta 4096 bits en RSA y hasta 64 bits en la factorización, porque el
+ataque crece exponencialmente. Quedan fuera las firmas digitales, las
+operaciones de tiempo constante y el uso en producción: como pide la
+descripción del proyecto, la implementación es educativa y no debe proteger
+información real.
+
+El documento sigue la estructura del informe final. La Sección~\ref{sec:fundamentos}
+presenta los fundamentos de computación y la \ref{sec:especializacion}, la técnica
+de la especialización. La \ref{sec:formulacion} formula el problema y la
+\ref{sec:modelo} construye el modelo computacional. Luego vienen el diseño
+algorítmico (\ref{sec:diseno-algoritmico}), el sistema (\ref{sec:sistema}), las
+pruebas (\ref{sec:pruebas}) y la metodología experimental (\ref{sec:metodologia}).
+Por último, los resultados (\ref{sec:resultados}), la discusión técnica
+(\ref{sec:discusion}), las conclusiones (\ref{sec:conclusiones}), las referencias
+y los anexos (\ref{sec:anexos}).

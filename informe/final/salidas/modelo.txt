@@ -1,0 +1,36 @@
+Instancia: {'p': 61, 'q': 53, 'e': 17, 'm': 65}
+tipo         componente                       valor                          referencia                     ok
+restricción  p, q primos                      (True, True)                   (True, True)                   sí
+restricción  p ≠ q                            True                           True                           sí
+entrada      p, q                             (61, 53)                       (61, 53)                       sí
+entrada      e                                17                             17                             sí
+entrada      θ = (r, k, criba, tcr, semilla)  2026                           2026                           sí
+variable     n = p·q                          3233                           3233                           sí
+variable     φ(n) = (p−1)(q−1)                3120                           3120                           sí
+variable     λ(n) = mcm(p−1, q−1)             780                            780                            sí
+restricción  mcd(e, φ(n)) = 1                 1                              1                              sí
+variable     d = e⁻¹ mod φ(n)                 2753                           2753                           sí
+variable     dₚ, d_q, q_inv                   (53, 49, 38)                   (53, 49, 38)                   sí
+corrección   e·d ≡ 1 (mod φ(n))               1                              1                              sí
+variable     n − 1 = 2ˢ·d′                    (2, 15, 60)                    (2, 15, 60)                    sí
+restricción  0 ≤ m < n                        True                           True                           sí
+entrada      m                                65                             65                             sí
+variable     c = mᵉ mod n                     2790                           2790                           sí
+variable     m′ = cᵈ mod n                    (65, 65)                       (65, 65)                       sí
+corrección   Dec(Enc(m)) = m                  65                             65                             sí
+objetivo     min ops(alternativa) s.a. m′ = m {'directo': 16, 'tcr': 19, ... None                           sí
+variable     T, ops                           16                             16                             sí
+corrección   ∏ factores = n, todos primos     (3233, True)                   (3233, True)                   sí
+corrección   es_primo(n) ⇔ n primo            (True, False, True, True)      (True, False, True, True)      sí
+supuesto     int de precisión arbitraria      True                           True                           sí
+supuesto     aleatoriedad reproducible        [53, 61]                       [53, 61]                       sí
+corrección   es_primo(n) ⇔ n primo            (True, False)                  (True, False)                  sí
+corrección   n (a mano)                       3233                           3233                           sí
+corrección   phi (a mano)                     3120                           3120                           sí
+corrección   lam (a mano)                     780                            780                            sí
+corrección   d (a mano)                       2753                           2753                           sí
+corrección   c (a mano)                       2790                           2790                           sí
+corrección   dp (a mano)                      53                             53                             sí
+corrección   dq (a mano)                      49                             49                             sí
+corrección   qinv (a mano)                    38                             38                             sí
+Componentes comprobados: 33/33 -> el código implementa el modelo

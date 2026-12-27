@@ -1,0 +1,286 @@
+% ================================================================== 11
+\section{Resultados}
+\label{sec:resultados}
+
+Se presentan los resultados de la \textbf{corrida definitiva}
+(\texttt{resultados/definitivo/}): mediana de 5 repeticiones, con una de
+calentamiento, y semilla 2026. La corrida midió \textbf{373 casos con 0 fallas}:
+todos los resultados fueron correctos frente a la referencia externa e iguales en
+las 5 repeticiones. El coeficiente de variación mediano estuvo entre 1,5\,\% y
+7,7\,\% según el experimento. Los tiempos están en milisegundos (mediana entre
+instancias de la mediana de cada instancia); la columna «mejora» es la mediana de
+los cocientes sobre la misma instancia.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Casos medidos por experimento en la corrida definitiva (\texttt{metadatos.json}).}
+\label{tab:corrida}
+\begin{tabular}{@{}l l r r r@{}}
+\toprule
+\textbf{Exp.} & \textbf{Etapa} & \textbf{Casos} & \textbf{Fallas} & \textbf{Duración (s)}\\
+\midrule
+E1 & Primalidad & 121 & 0 & 48,5\\
+E2 & Factorización & 84 & 0 & 67,4\\
+E3 & Exponenciación & 50 & 0 & 24,2\\
+E4 & Descifrado & 24 & 0 & 119,4\\
+E5 & Generación de primos & 40 & 0 & 2669,5\\
+E6 & Pipeline completo & 54 & 0 & 274,5\\
+\midrule
+\textbf{Total} & & \textbf{373} & \textbf{0} & \textbf{3203,5}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Primalidad y factorización (E1, E2)}
+
+\begin{table}[htbp]
+\centering\small
+\caption{E1, primalidad sobre números primos (peor caso), en ms.}
+\label{tab:e1}
+\begin{tabular}{@{}r r r r r@{}}
+\toprule
+\textbf{bits} & \textbf{División} & \textbf{Miller--Rabin} & \textbf{MR determinista} & \textbf{División / MR}\\
+\midrule
+16 & 0,006 & 0,091 & 0,037 & 0,1×\\
+24 & 0,078 & 0,109 & 0,050 & 0,7×\\
+32 & 1,208 & 0,218 & 0,107 & 5,7×\\
+40 & 17,841 & 0,243 & 0,129 & 76,9×\\
+48 & 286,752 & 0,312 & 0,188 & 948,7×\\
+64 & -- & 0,505 & 0,277 & --\\
+256 & -- & 3,840 & -- & --\\
+512 & -- & 20,245 & -- & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Además se probaron 10 números de Carmichael y 8 pseudoprimos fuertes con los
+tres métodos: todos se clasificaron como compuestos.
+
+\begin{table}[htbp]
+\centering\small
+\caption{E2, factorización de semiprimos balanceados, en ms.}
+\label{tab:e2}
+\begin{tabular}{@{}r r r r r r@{}}
+\toprule
+\textbf{bits} & \textbf{División} & \textbf{Rho (Floyd)} & \textbf{Brent} & \textbf{División / Rho} & \textbf{Rho / Brent}\\
+\midrule
+16 & 0,025 & 0,082 & 0,085 & 0,3× & 1,0×\\
+24 & 0,079 & 0,122 & 0,105 & 0,8× & 1,2×\\
+32 & 1,227 & 0,498 & 0,306 & 4,0× & 1,6×\\
+40 & 23,401 & 0,931 & 0,569 & 47,8× & 3,5×\\
+48 & 313,377 & 3,973 & 2,521 & 110,3× & 1,4×\\
+56 & -- & 28,345 & 7,678 & -- & 3,9×\\
+64 & -- & 122,156 & 40,564 & -- & 2,9×\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.49\linewidth]{\figs/E1_primalidad.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{\figs/E2_factorizacion.pdf}
+\caption{E1 y E2: tiempo en escala logarítmica. En esta escala, un crecimiento
+exponencial en los bits se ve como una recta.}
+\label{fig:e1e2}
+\end{figure}
+
+\subsection{Exponenciación y descifrado (E3, E4)}
+
+\begin{table}[htbp]
+\centering\small
+\caption{E3, exponenciación con base, exponente y módulo aleatorios de $b$ bits (5 por tamaño).}
+\label{tab:e3}
+\begin{tabular}{@{}r r r r r r r@{}}
+\toprule
+\textbf{bits} & \textbf{Binaria (ms)} & \textbf{Ventana (ms)} & \textbf{Mejora} & \textbf{Mult.\ binaria} & \textbf{Mult.\ ventana} & \textbf{Ahorro}\\
+\midrule
+256 & 0,206 & 0,200 & 1,0× & 389 & 310 & 20,3\,\%\\
+512 & 1,096 & 0,909 & 1,2× & 770 & 610 & 20,8\,\%\\
+1024 & 5,781 & 4,484 & 1,3× & 1532 & 1197 & 21,9\,\%\\
+2048 & 37,775 & 27,614 & 1,4× & 3087 & 2358 & 23,6\,\%\\
+4096 & 267,036 & 195,048 & 1,4× & 6149 & 4665 & 24,1\,\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{E4, descifrado de 10 mensajes por clave (3 claves por tamaño), en ms.}
+\label{tab:e4}
+\begin{tabular}{@{}r r r r@{}}
+\toprule
+\textbf{bits} & \textbf{Directo} & \textbf{TCR} & \textbf{Mejora}\\
+\midrule
+512 & 10,703 & 4,301 & 2,5×\\
+1024 & 55,909 & 21,369 & 2,6×\\
+2048 & 370,430 & 116,859 & 3,2×\\
+4096 & 2626,238 & 751,329 & 3,5×\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{\figs/E3_exponenciacion.pdf}\\[2mm]
+\includegraphics[width=0.49\linewidth]{\figs/E4_descifrado.pdf}
+\caption{E3: multiplicaciones (izquierda) y tiempo (derecha); E4: descifrado directo y por TCR.}
+\label{fig:e3e4}
+\end{figure}
+
+\subsection{Generación de primos con y sin criba (E5)}
+
+\begin{table}[htbp]
+\centering\small
+\caption{E5, generación de un primo, mediana de 5 semillas por tamaño.}
+\label{tab:e5}
+\begin{tabular}{@{}r r r r r r@{}}
+\toprule
+\textbf{bits} & \textbf{Sin criba (ms)} & \textbf{Con criba (ms)} & \textbf{Mejora} & \textbf{Llamadas MR sin} & \textbf{Llamadas MR con}\\
+\midrule
+256 & 17,8 & 5,6 & 2,7× & 71 & 9\\
+512 & 125,1 & 37,3 & 3,4× & 94 & 16\\
+1024 & 1664,7 & 296,4 & 5,6× & 273 & 32\\
+2048 & 21\,991,8 & 3723,7 & 5,9× & 563 & 79\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El número de candidatos varía mucho de una semilla a otra, porque sigue una
+distribución geométrica; por eso se usan 5 semillas y se compara siempre la misma
+semilla con y sin criba. Sumando todas las semillas, la criba deja pasar a
+Miller--Rabin solo el 13,6\,\% de los candidatos, es decir, evita el 86,4\,\% de las
+llamadas, y en todos los casos devuelve el mismo primo.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{\figs/E5_generacion_primos.pdf}
+\caption{E5: llamadas a Miller--Rabin y tiempo para generar un primo.}
+\label{fig:e5}
+\end{figure}
+
+\subsection{Pipeline RSA completo (E6)}
+
+\begin{table}[htbp]
+\centering\small
+\caption{E6, pipeline completo con 10 mensajes, mediana de 3 semillas por tamaño, en ms.}
+\label{tab:e6}
+\begin{tabular}{@{}r l r r r@{}}
+\toprule
+\textbf{bits} & \textbf{Etapa} & \textbf{Base} & \textbf{Optimizado} & \textbf{Mejora}\\
+\midrule
+512 & generar claves & 49,07 & 15,83 & 3,10×\\
+ & cifrar & 0,24 & 0,23 & 1,02×\\
+ & descifrar & 10,56 & 4,36 & 2,45×\\
+ & \textbf{total} & \textbf{59,81} & \textbf{20,47} & \textbf{2,92×}\\
+\midrule
+1024 & generar claves & 588,94 & 132,18 & 4,24×\\
+ & cifrar & 0,62 & 0,63 & 1,00×\\
+ & descifrar & 60,35 & 17,93 & 3,30×\\
+ & \textbf{total} & \textbf{650,49} & \textbf{150,73} & \textbf{4,10×}\\
+\midrule
+2048 & generar claves & 8412,63 & 1478,54 & 5,72×\\
+ & cifrar & 1,93 & 1,97 & 0,99×\\
+ & descifrar & 373,81 & 87,26 & 4,32×\\
+ & \textbf{total} & \textbf{8778,36} & \textbf{1566,10} & \textbf{5,64×}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{\figs/E6_pipeline.pdf}
+\caption{E6: tiempo total del pipeline (izquierda) y mejora por etapa (derecha).}
+\label{fig:e6}
+\end{figure}
+
+En todas las filas, base y optimizado generaron la misma clave y los mismos
+cifrados, y recuperaron los 10 mensajes. El mismo resultado se observa en una sola
+ejecución con \texttt{scripts/demo\_optimizacion.py}, que primero verifica la
+equivalencia y después compara las etapas:
+
+\lstinputlisting[style=datosancho, caption={Salida de \texttt{python scripts/demo\_optimizacion.py} (clave de 1024 bits).}]{salidas/optimizacion.txt}
+
+\subsection{Teoría frente a medición}
+
+\texttt{scripts/ajuste\_complejidad.py} ajusta por mínimos cuadrados el modelo
+que predice la teoría (Sección~\ref{sec:complejidad}) y compara el parámetro
+obtenido con el teórico. Los \textbf{20 ajustes coinciden} con la teoría:
+
+\begin{table}[htbp]
+\centering
+\caption{Teoría frente a mediciones (\texttt{resultados/definitivo/ajustes.md}).}
+\label{tab:ajustes}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}l l R{3.0cm} r r r Y@{}}
+\toprule
+\textbf{Exp.} & \textbf{Alternativa} & \textbf{Modelo} & \textbf{Obs.} & \textbf{Teoría} & $R^2$ & \textbf{Interpretación}\\
+\midrule
+E1 & división & $\log_2 t=a+s\,b$ & 0,492 & 0,5 & 1,000 & cada bit $\times1{,}41$ (teoría $\sqrt2=1{,}41$)\\
+E2 & división & $\log_2 t=a+s\,b$ & 0,505 & 0,5 & 0,999 & $O(\sqrt n)$ confirmado\\
+E2 & Rho & $\log_2 t=a+s\,b$ & 0,267 & 0,25 & 0,977 & $O(n^{1/4})$: cada bit $\times1{,}20$\\
+E2 & Brent & $\log_2 t=a+s\,b$ & 0,222 & 0,25 & 0,984 & misma clase, constante menor\\
+E3 & binaria & mult $=c\cdot b$ & 1,506 & 1,5 & -- & $b$ cuadrados $+\,b/2$ productos\\
+E3 & ventana & mult $=c\cdot b$ & 1,172 & 1,180 & -- & $1+\frac{1}{k+1}+\frac{2^{k-1}}{b}$\\
+E3 & binaria & $\log t=a+\alpha\log b$ & 2,58 & $\to3$ & 0,999 & $b$ mult.\ de $b$ bits, costo fijo\\
+E3 & ventana & $\log t=a+\alpha\log b$ & 2,48 & $\to3$ & 0,997 & ídem\\
+E4 & directo & $\log t=a+\alpha\log b$ & 2,65 & $\to3$ & 0,999 & ídem\\
+E4 & TCR & $\log t=a+\alpha\log b$ & 2,48 & $\to3$ & 0,999 & ídem\\
+E4 & directo/TCR & mejora (512 a 4096) & 2,5 · 2,6 · 3,2 · 3,5 & $\to4$ & -- & se acerca a 4 al crecer $b$\\
+E5 & con/sin criba & fracción de llamadas a MR & 0,136 & 0,147 & -- & Mertens: 85\,\% menos MR\\
+E6 & base & $\log t=a+\alpha\log b$ & 3,60 & $\to4$ & 0,999 & domina generar primos\\
+E6 & optimizado & $\log t=a+\alpha\log b$ & 3,13 & $\to4$ & 0,998 & ídem, con menos MR\\
+E6 & base/optimizado & mejora (512, 1024, 2048) & 2,9 · 4,1 · 5,6 & $> 1$ & -- & mismo resultado, menos tiempo\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Comparación con OpenSSL}
+
+\texttt{scripts/comparar\_openssl.py} mide, con la misma clave de 2048 bits y los
+mismos mensajes, y después de verificar que los resultados coinciden, la mediana
+de 9 repeticiones de cada operación:
+
+\begin{table}[htbp]
+\centering\small
+\caption{RSA-2048: \texttt{rsa\_edu} frente a OpenSSL~3.0 (\texttt{resultados/openssl/comparacion.md}).}
+\label{tab:openssl}
+\begin{tabular}{@{}l l r r@{}}
+\toprule
+\textbf{Operación} & \textbf{Alternativa} & \textbf{ms (mediana)} & \textbf{Veces OpenSSL}\\
+\midrule
+Generar clave & OpenSSL & 178,150 & 1,0\\
+ & \texttt{rsa\_edu} (criba + Miller--Rabin) & 546,287 & 3,1\\
+\midrule
+Cifrar OAEP & OpenSSL & 0,051 & 1,0\\
+ & \texttt{rsa\_edu} & 0,214 & 4,2\\
+\midrule
+Descifrar OAEP & OpenSSL (TCR) & 0,394 & 1,0\\
+ & \texttt{rsa\_edu} (TCR) & 11,534 & 29,2\\
+\midrule
+RSADP ($c^d \bmod n$) & \texttt{rsa\_edu} directo & 36,073 & 91,5\\
+ & \texttt{rsa\_edu} TCR & 11,464 & 29,1\\
+ & \texttt{rsa\_edu} TCR + ventana & 8,689 & 22,0\\
+ & \texttt{pow()} de Python (en C, sin TCR) & 26,400 & 66,9\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La primitiva RSADP se compara con el descifrado OAEP de OpenSSL, porque
+\texttt{cryptography} no ofrece RSA sin relleno; el relleno cuesta muy poco frente
+a la exponenciación, como muestra la diferencia entre las filas «descifrar OAEP» y
+«RSADP TCR» de \texttt{rsa\_edu}.
+
+\subsection{Costo de implementación: prototipo con \texttt{gmpy2}}
+
+\lstinputlisting[style=datosancho, caption={Salida de \texttt{python scripts/prototipo\_gmpy2.py}: nuestras exponenciaciones, \texttt{pow} de Python y \texttt{gmpy2}.}]{salidas/gmpy2.txt}
+
+Con aritmética GMP en C, las exponenciaciones son unas 12 veces más rápidas,
+mientras que nuestra ventana deslizante ya iguala al \texttt{pow} de Python.
+
+\subsection{Demostración completa del sistema}
+
+La demostración de extremo a extremo recorre el flujo de la
+Figura~\ref{fig:flujo} y verifica cada etapa:
+
+\lstinputlisting[style=datos, caption={Salida de \texttt{python scripts/demo\_completa.py --bits 1024}.}]{salidas/demo_completa.txt}

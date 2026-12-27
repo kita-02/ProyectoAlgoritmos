@@ -1,0 +1,261 @@
+% ================================================================== 15
+\section{Anexos}
+\label{sec:anexos}
+
+% ------------------------------------------------------------------ A
+\subsection{Anexo A. Manual de instalación}
+\label{anx:instalacion}
+
+\paragraph{Requisitos.} Python 3.10 o superior y Git. Probado con Python 3.10,
+3.12 y 3.13 en Linux y Windows. La biblioteca solo usa la biblioteca estándar;
+las pruebas y los experimentos usan los paquetes de \texttt{requirements.txt}.
+
+\paragraph{Windows con Visual Studio Code.}
+\begin{enumerate}
+  \item Comprobar Python con \texttt{py --version}. Si no responde, instalar Python
+        desde \url{https://www.python.org/downloads/} marcando
+        \emph{Add python.exe to PATH} y la opción \emph{tcl/tk and IDLE} (para la
+        interfaz), y reabrir VS Code.
+  \item Abrir la carpeta \texttt{ProyectoAlgoritmos} (\emph{Archivo $\rightarrow$
+        Abrir carpeta}) y una terminal (\emph{Terminal $\rightarrow$ Nueva terminal}).
+  \item Con internet, instalar las dependencias y la biblioteca:
+\begin{lstlisting}[style=datos]
+py -m pip install -r requirements.txt
+py -m pip install -e .
+py -m rsa_edu --version          # debe responder: rsa_edu 0.3.0
+\end{lstlisting}
+  \item Sin internet, o si \texttt{pip install -e .} falla, basta indicar dónde
+        está el código, una vez por cada terminal nueva:
+\begin{lstlisting}[style=datos]
+$env:PYTHONPATH="src"
+py -m rsa_edu interfaz
+\end{lstlisting}
+  \item \texttt{gmpy2} es opcional. Sin \texttt{cryptography} se omiten las
+        pruebas con OpenSSL; sin \texttt{sympy}, \texttt{pandas} y
+        \texttt{matplotlib} no se pueden correr los experimentos.
+\end{enumerate}
+
+\paragraph{Linux o macOS.}\mbox{}
+\begin{lstlisting}[style=datos]
+git clone https://github.com/kita-02/ProyectoAlgoritmos.git
+cd ProyectoAlgoritmos
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt && pip install -e .
+python -m pytest                 # debe terminar con: 510 passed
+\end{lstlisting}
+
+% ------------------------------------------------------------------ B
+\subsection{Anexo B. Manual de uso}
+\label{anx:uso}
+
+En Windows se escribe \texttt{py} en lugar de \texttt{python}.
+
+\paragraph{Interfaz gráfica.} Se abre con \texttt{python -m rsa\_edu interfaz}.
+Tiene nueve pestañas. Las cinco primeras sirven para usar los algoritmos:
+\emph{RSA} (generar claves, cifrar y descifrar de forma directa, con el TCR o
+con relleno OAEP), \emph{Exponenciación modular}, \emph{Primalidad},
+\emph{Factorización y ataque} y \emph{Optimización}, que ejecuta el pipeline
+base y el optimizado con la misma semilla. Las cuatro siguientes muestran el
+proyecto:
+\begin{itemize}
+  \item \emph{Modelo (A8)}: comprueba los 33 componentes del modelo sobre una
+        instancia pequeña, muestra la correspondencia con el código y los
+        requisitos, y rechaza una entrada inválida.
+  \item \emph{Validación (A9)}: demuestra la técnica avanzada y ejecuta grupos de
+        pruebas (básicas, integración, modelo, escala), con el resultado por archivo.
+  \item \emph{Experimentos (A10)}: corre los experimentos (rápida, de 2 a 3
+        minutos, o completa, de unos 55), muestra el avance y la carpeta donde se
+        guardan, y para cada experimento la tabla, el gráfico y el ajuste con la
+        teoría.
+  \item \emph{Demo completa (A11)}: ejecuta el flujo completo y lo dibuja como un
+        diagrama de seis etapas que se marcan al terminar cada una.
+\end{itemize}
+Cada pestaña muestra los resultados en tablas y una línea verde ($\checkmark$) o
+roja ($\times$) que indica si todo coincide. La semilla de la parte superior hace
+que los datos aleatorios sean reproducibles.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.49\linewidth]{figuras/interfaz_modelo.png}\hfill
+\includegraphics[width=0.49\linewidth]{figuras/interfaz_validacion.png}\\[2mm]
+\includegraphics[width=0.49\linewidth]{figuras/interfaz_experimentos.png}\hfill
+\includegraphics[width=0.49\linewidth]{figuras/interfaz_demo.png}
+\caption{Pestañas \emph{Modelo}, \emph{Validación}, \emph{Experimentos} (después de
+una corrida rápida) y \emph{Demo completa} (flujo de ejecución terminado).}
+\label{fig:interfaz}
+\end{figure}
+
+\paragraph{Línea de comandos.} Las mismas operaciones se ejecutan desde la
+terminal con los subcomandos de la Tabla~\ref{tab:cli} y los scripts de la
+Tabla~\ref{tab:scripts}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Subcomandos de la línea de comandos (\texttt{python -m rsa\_edu}).}
+\label{tab:cli}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\footnotesize}R{7.8cm} Y@{}}
+\toprule
+\textrm{\textbf{Comando}} & \textbf{Qué hace}\\
+\midrule
+primo 561 [--metodo tentativa | mr | determinista] & Decide si $n$ es primo con el método elegido\\
+primo --generar 512 --semilla 7 [--sin-criba] & Genera un primo de 512 bits (con o sin criba)\\
+factorizar 3233 --metodo tentativa | rho | brent & Factoriza $n$\\
+claves -p 61 -q 53 -e 17 --salida clave.json & Crea la clave del ejemplo manual\\
+claves --bits 2048 --salida c.json & Genera una clave según FIPS 186-5\\
+cifrar 65 --claves clave.json [--ventana] & Cifra un entero (o \texttt{--texto "..."})\\
+cifrar --claves c.json --texto "..." --oaep & Cifra un texto con relleno RSAES-OAEP\\
+descifrar 2790 --claves clave.json [--crt] & Descifra, directo o por TCR (con \texttt{--oaep}, bloques OAEP)\\
+atacar -n 3233 -e 17 & Factoriza $n$ y recupera la clave privada\\
+comparar primalidad | factorizacion | exponenciacion | descifrado X & Ejecuta todas las alternativas sobre la misma instancia\\
+pipeline --bits 1024 [--crt] [--ventana] [--sin-criba] [--gmpy2] & Claves $\rightarrow$ cifrado $\rightarrow$ descifrado con métricas\\
+modelo [-p P -q Q -e E -m M] [--correspondencia] & Comprueba el modelo sobre una instancia\\
+interfaz & Abre la interfaz gráfica\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Scripts de demostración y de experimentos.}
+\label{tab:scripts}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\footnotesize}R{7.8cm} Y@{}}
+\toprule
+\textrm{\textbf{Comando}} & \textbf{Qué hace}\\
+\midrule
+python scripts/traza\_instancia.py [--p P --q Q --e E --m M] & Traza paso a paso del ejemplo manual, con TCR\\
+python scripts/demo\_tecnica\_avanzada.py & Técnica avanzada: 561, 2047, $\psi_{12}$ y generación de primos\\
+python scripts/demo\_completa.py --bits 1024 & Flujo completo del sistema con 13 verificaciones\\
+python scripts/demo\_optimizacion.py [--bits 2048] & Pipeline base frente a optimizado, mismo resultado\\
+python scripts/corrida\_experimentos.py --modo rapida | completa & Benchmark, gráficos y ajustes en un solo comando\\
+python scripts/benchmark.py [--config C] [--solo E1 ...] & Mediciones E1--E6\\
+python scripts/graficar.py resultados/definitivo & Figuras y tablas\\
+python scripts/ajuste\_complejidad.py resultados/definitivo & Teoría frente a mediciones\\
+python scripts/comparar\_openssl.py & Tiempos de RSA-2048 frente a OpenSSL\\
+python scripts/prototipo\_gmpy2.py & Binaria, ventana, \texttt{pow} y \texttt{gmpy2}\\
+python scripts/verificar\_reproducibilidad.py & Experimento piloto (dos corridas)\\
+python -m pytest [-m escala | -m "not escala"] & Pruebas automatizadas (todas, de escala o rápidas)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\lstinputlisting[style=datos, caption={Flujo completo con la CLI: clave, cifrado, descifrado y ataque.}]{salidas/cli_validos.txt}
+
+% ------------------------------------------------------------------ C
+\subsection{Anexo C. Matriz de contribuciones}
+\label{anx:contribuciones}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Contribuciones verificables de cada integrante en el repositorio.}
+\label{tab:contribuciones}
+\begin{tabularx}{\linewidth}{@{}R{2.1cm} Y Y R{2.6cm}@{}}
+\toprule
+\textbf{Integrante} & \textbf{Código} & \textbf{Pruebas, experimentos y documentos} & \textbf{Commits}\\
+\midrule
+Francesco Canal & \texttt{aritmetica.py} (exponenciación ingenua, binaria y ventana), \texttt{contador.py}; pestañas Exponenciación y Demo completa; \texttt{demo\_completa.py}, \texttt{comparar\_openssl.py} & A1--A8, S-A1--S-A5, G2, G10, I8, IO5; \texttt{prototipo\_gmpy2.py}, \texttt{graficar.py}; fundamentos de computación, predefensa, matriz y bitácora & \texttt{e4bec8d}, \texttt{0f1f299}; E2: 2, 7, 12; E3: 1, 5, 9, 12, 14\\
+Orlando Clemente & \texttt{primalidad.py} (división, MR, MR determinista, criba, \texttt{generar\_primo}); pestañas Primalidad y Validación & P1--P11, S-P1--S-P7, X1--X6, G3, G8; \texttt{verificar\_reproducibilidad.py}, \texttt{demo\_tecnica\_avanzada.py}; técnica avanzada & \texttt{2d35c0b}, \texttt{134881e}; E2: 4, 8, 13; E3: 3, 7\\
+Camila Fernández & \texttt{factorizacion.py} (división, Rho, Brent, fachada), \texttt{ataque.py}; pestañas Factorización y Experimentos; \texttt{corrida\_experimentos.py} & F1--F9, S-F1--S-F5, G4, G9, G11; \texttt{ajuste\_complejidad.py}; corrida definitiva y discusión; integración del informe final & \texttt{6a05a21}, \texttt{9075811}, \texttt{00380c9}; E2: 3, 5, 9; E3: 4, 8, 11, 15\\
+Emmi Huaman & \texttt{rsa.py}, \texttt{oaep.py}, \texttt{pipeline.py}, \texttt{formatos.py}, \texttt{modelo.py}, CLI; ventana principal y pestañas RSA, Optimización y Modelo & R1--R12, O1--O10, M1--M6, S-R1--S-R5, IO1--IO4, I1--I7, G1, G5--G7; \texttt{benchmark.py}; configuraciones; integración continua; modelo computacional & \texttt{6e6a1d0}, \texttt{019623e}, \texttt{edcbe25}; E2: 1, 6, 10, 11; E3: 2, 6, 10, 13\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent «E2: $n$» y «E3: $n$» son los números de commit de los paquetes de la
+Entrega~2 y de la Entrega~3, que cada integrante publica en GitHub desde su
+propia cuenta. El detalle por avance está en \texttt{docs/MATRIZ\_CONTRIBUCIONES.md}.
+
+% ------------------------------------------------------------------ D
+\subsection{Anexo D. Evidencias de seguimiento}
+\label{anx:seguimiento}
+
+La bitácora completa está en \texttt{docs/BITACORA\_GRUPAL.md}. Las fechas
+corresponden a los commits del repositorio y a las sesiones de avance.
+
+\begin{longtable}{@{}p{1.9cm} p{5.3cm} p{5.0cm} p{2.4cm}@{}}
+\caption{Bitácora del grupo: avances, decisiones y cambios.}\label{tab:bitacora}\\
+\toprule
+\textbf{Fecha} & \textbf{Avance} & \textbf{Decisiones y cambios} & \textbf{Evidencia}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Fecha} & \textbf{Avance} & \textbf{Decisiones y cambios} & \textbf{Evidencia}\\
+\midrule
+\endhead
+29/09/2026 & Creación del repositorio y estructura inicial de \texttt{rsa\_edu}. & Python con \texttt{int} nativo; código en \texttt{src/}, scripts en \texttt{scripts/}. & commit \texttt{6e6a1d0}\\
+06/10/2026 & Prototipo de la Entrega 1: aritmética (Francesco), primalidad (Orlando), factorización (Camila), pipeline RSA básico y traza (Emmi). & Arquitectura en capas; \texttt{\_\_init\_\_.py} no reexporta; un commit por capa e integrante; enteros grandes como texto en JSON. & commits \texttt{e4bec8d}, \texttt{2d35c0b}, \texttt{6a05a21}, \texttt{edcbe25}\\
+oct.\ 2026 & Entrega 1: formulación, fundamentos, stack, diseño, ejemplo manual, plan de pruebas y de aprendizaje, prototipo. & Pares de alternativas a comparar; \texttt{gmpy2} solo como opcional (matriz de decisión). & Informe de la Entrega 1\\
+23/10/2026 & Segunda alternativa de cada etapa: ventana y \texttt{Contador} (F), MR determinista, criba y \texttt{generar\_primo} (O), Rho con límite, Brent y ataque (C), claves FIPS 186-5, TCR, pipeline, CLI, formatos, benchmark E1--E4 e integración continua (E). & $d$ con $\lambda(n)$ en claves aleatorias; generador aparte para las bases de MR; \texttt{max\_iter}; pila de cofactores; contador opcional; \texttt{generar\_primo} pasa a \texttt{primalidad.py}. & commits \texttt{0f1f299}, \texttt{134881e}, \texttt{9075811}, \texttt{f8b1388}, \texttt{002467a}\\
+oct.\ 2026 & Presentación de los avances de implementación (primera y segunda alternativa, integración). & -- & Diapositivas de los avances\\
+05/11/2026 & Revisión del repositorio frente a lo presentado. & Se detectan scripts desactualizados en GitHub (traza sin TCR, demo sin Brent, prototipo \texttt{gmpy2} pendiente); se corrigen. & {\footnotesize\texttt{CHANGELOG.md}}\\
+06/11/2026 & Diseño experimental E1--E6, piloto, experimentos preliminares, ajuste con la teoría, documentación técnica y demostración de la optimización. & Oráculo \texttt{sympy} en lugar de etiquetas propias; exponentes aleatorios en E3; conteo separado del cronometraje; experimento E6 del pipeline completo; estándares documentados. & commits 1 a 5 y 11 del paquete de la Entrega 2\\
+06/11/2026 & Demostración al docente de los algoritmos y de las pruebas automatizadas (tipos de prueba y semillas). & -- & Guía de comandos\\
+17/11/2026 & Entrega 2: informe con la estructura final, bitácora grupal y guiones de presentación. & El informe adopta las 14 secciones del informe final. & commits 12 y 13\\
+18/11/2026 & Interfaz gráfica pedida por el docente: ventana con cinco pestañas para usar los algoritmos y ver los resultados en tablas y gráficos. & Tkinter (viene con Python); cada integrante programa la pestaña de su módulo; la lógica se separa de la ventana para probarla sin pantalla (pruebas G1--G6). & commits 6 a 10\\
+08/12/2026 & Avance 8: modelo computacional explícito en \texttt{modelo.py}, requisitos trazables y subcomando \texttt{modelo} (E). & El modelo se escribe como datos para que la tabla de correspondencia y la verificación salgan del mismo lugar. & paquete E3: 2\\
+08/12/2026 & Avance 9: pruebas de escala (F, O, C, E), técnica avanzada (O), interoperabilidad con OpenSSL (E) y fundamentos de computación (F). & Marca \texttt{escala} para separar las pruebas lentas; OpenSSL como referencia independiente. & paquetes E3: 1--3\\
+08/12/2026 & Avance 10: corrida definitiva E1--E6 (373 casos, 0 fallas), figuras, tablas, 20/20 ajustes y discusión técnica (C). & E6 hasta 2048 bits en una corrida aparte: con 4096 bits la generación base supera una hora. & paquete E3: 4\\
+08/12/2026 & Avance 11: demostración completa (13/13), matriz de contribuciones, predefensa y lista de verificación (F). & -- & paquete E3: 5\\
+16/12/2026 & Pestañas Modelo, Validación, Experimentos y Demo completa en la interfaz (E, O, C, F). & Las pestañas usan las mismas funciones que los comandos. & paquetes E3: 6--10\\
+23/12/2026 & Correr los experimentos desde la interfaz (C) y flujo de ejecución en diagrama (F). & La corrida se lanza en otro proceso y no sobrescribe \texttt{resultados/definitivo/}. & paquetes E3: 11--12\\
+23/12/2026 & Entrega final: relleno RSAES-OAEP (E), comparación con OpenSSL (F) e informe final (todos). & OAEP como capa sobre RSAEP/RSADP; el modelo y los experimentos siguen midiendo la primitiva. & paquetes E3: 13--15\\
+\bottomrule
+\end{longtable}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Hitos de seguimiento y evidencia de cada uno.}
+\label{tab:hitos}
+\begin{tabularx}{\linewidth}{@{}R{2.8cm} Y Y@{}}
+\toprule
+\textbf{Hito} & \textbf{Qué se presentó} & \textbf{Evidencia}\\
+\midrule
+Entrega 1 & Formulación, diseño, ejemplo manual, plan de pruebas, prototipo inicial & Informe de la Entrega 1; commits del 06/10/2026\\
+Avances 4 y 5 & Primera y segunda alternativa de cada etapa; integración & Commits del 23/10/2026\\
+Avances 6 y 7 & Batería de pruebas, complejidad, diseño experimental, piloto y experimentos preliminares & Commits del 06/11/2026; \texttt{resultados/preliminar/}\\
+Entrega 2 & Informe, repositorio, interfaz gráfica y demostración & Paquete E2 (13 commits)\\
+Avances 8 a 11 & Modelo, validación final, experimentos definitivos y predefensa, también desde la interfaz & Paquete E3: commits 1 a 12\\
+Entrega 3 & Sistema final, OAEP, comparación con OpenSSL, este informe y demostración & Paquete E3: commits 13 a 15\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------ E
+\subsection{Anexo E. Datos, pruebas y material complementario}
+\label{anx:datos}
+
+\begin{lstlisting}[style=datos, caption={Organización del repositorio.}]
+ProyectoAlgoritmos/
+|-- src/rsa_edu/        aritmetica, contador, primalidad, factorizacion, ataque, rsa,
+|                       oaep, pipeline, formatos, modelo, __main__ (CLI)
+|     interfaz/         app, comun, componentes y nueve pestañas
+|-- tests/              28 archivos, 510 pruebas (48 de escala)
+|-- scripts/            traza, demos, benchmark, corrida_experimentos, graficar,
+|                       ajuste_complejidad, comparar_openssl, prototipo_gmpy2, ...
+|-- config/             piloto, preliminar, rapido, experimentos, definitivo_e6
+|-- data/instancias/    primos.json, semiprimos.json, adversos.json (semilla 2026)
+|-- resultados/
+|     piloto/           corrida_1/, corrida_2/, reproducibilidad.md
+|     preliminar/       datos de la Entrega 2
+|     definitivo/       E1.csv ... E6.csv, metadatos.json, figuras/, tablas/, ajustes.*
+|     openssl/          comparacion.csv, comparacion.md, metadatos.json
+|-- docs/               DOCUMENTACION_TECNICA, MODELO_COMPUTACIONAL, TECNICA_AVANZADA,
+|                       FUNDAMENTOS_COMPUTACION, RESULTADOS_DEFINITIVOS, PREDEFENSA,
+|                       MATRIZ_CONTRIBUCIONES, BITACORA_GRUPAL
+|-- informe/            entrega2/ y final/ (este informe: LaTeX y PDF)
+|-- .github/workflows/  pruebas.yml (integración continua)
+|-- README.md  CHANGELOG.md  requirements.txt  pyproject.toml  pytest.ini
+\end{lstlisting}
+
+\paragraph{Datos.} Cada fila de \texttt{resultados/definitivo/E1.csv} a
+\texttt{E6.csv} es una medición: experimento, algoritmo, etapa, instancia,
+bits, repeticiones, tiempo (mediana, mínimo, máximo, coeficiente de variación),
+operaciones (multiplicaciones y divisiones modulares, mcd, iteraciones), memoria
+pico, \texttt{ok} (correcto frente a la referencia) y \texttt{estable} (igual en
+todas las repeticiones).
+
+\paragraph{Modelo ampliado.} La tabla completa del modelo, con sus 33
+comprobaciones, está en \texttt{docs/MODELO\_COMPUTACIONAL.md} y se regenera con
+\texttt{python -m rsa\_edu modelo}; los ajustes completos, con el intervalo de
+aceptación de cada uno, están en \texttt{resultados/definitivo/ajustes.md}.
+
+\lstinputlisting[style=datos, caption={Configuración del pipeline con \texttt{gmpy2}: mismos resultados, otra implementación de la aritmética.}]{salidas/pipeline_gmpy2.txt}

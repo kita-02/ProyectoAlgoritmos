@@ -1,0 +1,135 @@
+% ================================================================== 12
+\section{Discusión técnica}
+\label{sec:discusion}
+
+\subsection{Interpretación}
+
+\begin{itemize}
+  \item \textbf{El pipeline se optimiza de verdad, y la mejora crece con la clave.}
+        El total pasa de 2,9 veces más rápido con 512 bits a 5,6 veces con 2048
+        (Tabla~\ref{tab:e6}). Casi todo el ahorro viene de generar las claves
+        (5,7 veces con 2048 bits), que es la etapa más cara, y del descifrado
+        (4,3 veces). El cifrado no cambia: con $e = 65537$, que tiene 17 bits, la
+        exponenciación binaria ya hace solo 17 multiplicaciones.
+  \item \textbf{La criba es la optimización que más aporta.} Generar los primos
+        domina el costo del pipeline, y la criba evita el 86\,\% de las
+        exponenciaciones de Miller--Rabin con divisiones baratas por primos
+        pequeños, sin cambiar el primo resultante.
+  \item \textbf{Los algoritmos sobre el valor de $n$ siguen la teoría casi
+        exactamente.} La división de prueba multiplica su tiempo por 1,41 con cada
+        bit ($O(\sqrt n)$) y Rho y Brent por $\approx 1{,}19$ ($O(n^{1/4})$), con
+        $R^2 > 0{,}97$. Esto confirma, para estos tamaños, la estimación heurística
+        de Pollard Rho, que las fuentes primarias advierten que no está demostrada.
+  \item \textbf{El conteo de operaciones coincide con la teoría con un error menor
+        que el 1\,\%}: $1{,}506\,b$ multiplicaciones en la binaria y $1{,}172\,b$
+        en la ventana, frente a $1{,}5\,b$ y $1{,}180\,b$.
+  \item \textbf{La seguridad se ve en los datos.} Brent rompe una clave de 64 bits
+        en unos 40 ms, pero cada bit multiplica su tiempo por 1,19: extrapolar a
+        2048 bits da un número astronómico, mientras que generar esa clave toma
+        1,5 segundos. Esa asimetría es la base de RSA.
+\end{itemize}
+
+\subsection{Contraste entre teoría, modelo, implementación y resultados}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Predicción de la teoría y del modelo frente a lo medido.}
+\label{tab:contraste}
+\begin{tabularx}{\linewidth}{@{}R{3.1cm} R{3.6cm} R{3.3cm} Y@{}}
+\toprule
+\textbf{Aspecto} & \textbf{Teoría / modelo} & \textbf{Medido} & \textbf{Explicación de la diferencia}\\
+\midrule
+Exponente de tiempo en E3 y E4 & 3 (multiplicación escolar) & 2,48--2,65 & CPython usa Karatsuba en números grandes y cada operación tiene un costo fijo del intérprete; es una propiedad esperada del entorno\\
+Exponente del pipeline (E6) & 4 ($b$ candidatos $\times$ MR $O(b^3)$) & 3,13--3,60 & Mismas causas, más la variación del número de candidatos\\
+Mejora del TCR & hasta 4 & 2,5 $\rightarrow$ 3,5 & La recombinación de Garner y el costo fijo pesan más en claves pequeñas; la mejora crece con $b$ como predice el modelo\\
+Llamadas a MR evitadas & 85,3\,\% (Mertens) & 86,4\,\% & Variación entre semillas; dentro del margen esperado\\
+Rho / Brent & cociente constante & 1,4 a 3,9 (no monótono) & Algoritmo aleatorizado: el costo depende de cuándo aparece el ciclo; 3 instancias por tamaño\\
+División frente a MR & MR gana en tamaños grandes & división gana bajo 24 bits & Cada ronda de MR es una exponenciación completa; confirma el punto de cruce\\
+Modelo (33 componentes) & todos coinciden & 33/33 & El código implementa el modelo; las restricciones se hacen cumplir\\
+Frente a OpenSSL & mismo algoritmo (TCR) & OpenSSL 22 veces más rápido & Diferencia de implementación (C y ensamblador, Montgomery), no de algoritmo: nuestro TCR en Python supera a \texttt{pow()} de C sin TCR\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Las fuentes coinciden con lo observado: la cota $4^{-r}$ de Rabin es de peor caso,
+y la tasa real de error de una ronda (0,067\,\%) es mucho menor, como señalan
+Damgård, Landrock y Pomerance~\cite{dlp1993}; la mejora de hasta 4 veces del TCR
+corresponde al análisis de Quisquater y Couvreur~\cite{qc1982}; y el orden de
+crecimiento de Brent coincide con el de Floyd con una constante menor, como
+reporta Brent~\cite{brent1980}.
+
+\subsection{Ventajas y situaciones en que conviene cada alternativa}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Condiciones en que conviene cada alternativa, según la corrida definitiva.}
+\label{tab:conveniencia}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}R{2.4cm} Y Y R{1.8cm}@{}}
+\toprule
+\textbf{Etapa} & \textbf{Primera alternativa conviene cuando…} & \textbf{Segunda alternativa conviene cuando…} & \textbf{Punto de cruce}\\
+\midrule
+Primalidad & $n$ tiene 24 bits o menos: la división es exacta y más rápida & $n$ tiene más de 24 bits; con 48 bits MR es 949 veces más rápido. Bajo $3{,}18\cdot10^{23}$ el determinista es exacto y más rápido que 20 rondas & 24--32 bits\\
+Factorización & $n$ tiene 24 bits o menos, o factores pequeños & semiprimos balanceados de 28 bits o más; Brent iguala o supera a Floyd, hasta 3,9 veces & 24--28 bits\\
+Exponenciación & exponentes cortos ($e = 65537$) o memoria muy limitada & exponentes largos (descifrado): 20--24\,\% menos multiplicaciones a cambio de una tabla de $2^{k-1}$ potencias & $\approx 512$ bits\\
+Generar primos & -- (la criba siempre ayuda) & siempre: 86\,\% menos llamadas a MR y el mismo primo & --\\
+Descifrado & claves diminutas (ejemplo manual) & desde 512 bits: 2,5 a 3,5 veces más rápido & --\\
+Texto & estudiar la aritmética, ver el criptograma como número & cifrar con la norma: OAEP aleatoriza y detecta alteraciones & --\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Limitaciones}
+
+\begin{itemize}
+  \item \textbf{E6 se midió hasta 2048 bits, no hasta 4096}: con 4096 bits, la
+        generación de claves base en Python puro tarda más de una hora por corrida.
+        El descifrado a 4096 bits sí se midió (E4), y la clave de 4096 bits se
+        valida en las pruebas de escala.
+  \item \textbf{División de prueba hasta 48 bits y Rho hasta 64 bits}: más allá, el
+        tiempo crece exponencialmente, que es justamente lo que se quería mostrar.
+  \item \textbf{Implementación en Python}: los tiempos absolutos son unas 10 veces
+        mayores que con GMP y unas 22 veces mayores que con OpenSSL; las
+        comparaciones son válidas entre alternativas, no frente a bibliotecas de
+        producción.
+  \item \textbf{Memoria}: el pico es pequeño en todos los casos (a lo más 41\,KiB);
+        no fue una variable que distinguiera las alternativas.
+  \item \textbf{Seguridad}: las operaciones no son de tiempo constante y no hay
+        protección contra canales laterales; la biblioteca es educativa.
+\end{itemize}
+
+\subsection{Oportunidades de optimización}
+
+\begin{itemize}
+  \item Usar \texttt{gmpy2} para la aritmética: unas 10 veces en la exponenciación
+        sin cambiar los algoritmos.
+  \item Reducción de Montgomery, que usa OpenSSL, para evitar divisiones en las
+        multiplicaciones modulares.
+  \item Precalcular la tabla de la ventana para $d_p$ y $d_q$, que no cambian
+        entre mensajes de la misma clave.
+  \item Criba incremental: actualizar los residuos del candidato en lugar de
+        recalcularlos en cada paso.
+  \item Buscar $p$ y $q$ en paralelo, porque son independientes.
+\end{itemize}
+
+\subsection{Amenazas a la validez}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Amenazas a la validez de los resultados y cómo se mitigan, según la clasificación de Wohlin et~al.~\cite{wohlin}.}
+\label{tab:amenazas}
+\begin{tabularx}{\linewidth}{@{}R{3.8cm} l Y Y@{}}
+\toprule
+\textbf{Amenaza} & \textbf{Tipo} & \textbf{Efecto posible} & \textbf{Mitigación}\\
+\midrule
+Carga del sistema y otros procesos en la máquina (durante E1--E5 hubo procesos ligeros en paralelo) & Interna & Ruido en los tiempos & Mediana de 5 repeticiones, calentamiento, recolector de basura desactivado; CV mediano entre 1,5 y 7,7\,\%\\
+Frecuencia variable de la CPU, caché, máquina virtual & Interna & Ruido entre corridas & Conteo de operaciones, que no depende de la máquina; la conclusión se apoya en ambos\\
+Variación entre semillas en algoritmos aleatorizados (un primo de 2048 bits sin criba tardó entre 6,6 y 156 s) & Interna & Una sola semilla puede dar conclusiones falsas & 5 semillas en E5 y 3 en E6; comparaciones pareadas, con la misma semilla con y sin criba\\
+Pocas instancias por tamaño en E2 (3) & Estadística & Pendiente de Rho y Brent con $R^2$ de 0,98 & Ajuste sobre todo el rango de 32 a 64 bits, no sobre un punto\\
+Instancias generadas por el grupo & Externa & Podrían no representar entradas reales & Se incluyen instancias conocidas (Carmichael, pseudoprimos fuertes, Mersenne) y claves FIPS 186-5\\
+Oráculo \texttt{sympy} & De constructo & Si fallara, se validaría mal & Es una implementación independiente; además se compara con \texttt{pow} y con OpenSSL\\
+Una sola máquina y una versión de Python & Externa & Los tiempos absolutos no se generalizan & Se registran en \texttt{metadatos.json}; las relaciones (mejoras, exponentes) sí son comparables\\
+E6 en una corrida separada & Interna & Condiciones algo distintas a E1--E5 & Se registra en \texttt{metadatos.json} (campo \texttt{nota})\\
+\bottomrule
+\end{tabularx}
+\end{table}

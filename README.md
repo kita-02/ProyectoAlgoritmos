@@ -9,14 +9,17 @@ experimental y experimentos preliminares).
 Documentación completa: [`docs/DOCUMENTACION_TECNICA.md`](docs/DOCUMENTACION_TECNICA.md) ·
 cambios: [`CHANGELOG.md`](CHANGELOG.md) ·
 bitácora del grupo: [`docs/BITACORA_GRUPAL.md`](docs/BITACORA_GRUPAL.md) ·
-informe: [`informe/entrega2/`](informe/entrega2/).
+informe final: [`informe/final/`](informe/final/) (el de la Entrega 2 queda en
+[`informe/entrega2/`](informe/entrega2/)).
 
-> **Uso exclusivamente educativo.** Es RSA "de libro de texto": sin relleno
-> (OAEP), por lo que **no debe usarse** para proteger información real.
+> **Uso exclusivamente educativo.** Los algoritmos se estudian sobre RSA "de
+> libro de texto" (sin relleno) y las operaciones no son de tiempo constante:
+> **no debe usarse** para proteger información real.
 
 **Estándares:** claves según **NIST FIPS 186-5** (e = 65537, d = e⁻¹ mod λ(n));
 primitivas de cifrado y descifrado (incluido el TCR) según **PKCS #1 v2.2**
-(RFC 8017). El relleno RSAES-OAEP de PKCS #1 v2.2 queda pendiente para la entrega final.
+(RFC 8017); relleno **RSAES-OAEP** con SHA-256 (`rsa_edu.oaep`), compatible con
+OpenSSL en ambos sentidos (`python -m rsa_edu cifrar --claves k.json --texto "..." --oaep`).
 
 ## ¿Se optimiza el RSA? (demostración en un comando)
 
@@ -119,7 +122,7 @@ python -m rsa_edu atacar -n 49 -e 5             # n no es producto de dos primos
 ## Pruebas automatizadas
 
 ```bash
-pytest                                   # 495 pruebas (≈ 90 s)
+pytest                                   # 510 pruebas (≈ 2 min)
 pytest -m "not escala"                   # sin las pruebas de escala (≈ 30 s)
 pytest --cov=rsa_edu --cov-report=term-missing
 ```
@@ -231,9 +234,4 @@ ataque) y Emmi (base común, RSA, optimización y ventana principal).
 | 9. Validación final | Pruebas de escala, técnica avanzada (Miller–Rabin para generar primos), interoperabilidad con OpenSSL, fundamentos de computación | `tests/test_escala_*.py`, `docs/TECNICA_AVANZADA.md`, `docs/FUNDAMENTOS_COMPUTACION.md` |
 | 10. Experimentos definitivos | Corrida definitiva E1–E6 (373 mediciones, 0 fallas, 20/20 ajustes coinciden con la teoría) | `resultados/definitivo/`, `docs/RESULTADOS_DEFINITIVOS.md` |
 | 11. Predefensa | Demostración completa, matriz de contribuciones, lista de verificación y pendientes | `scripts/demo_completa.py`, `docs/MATRIZ_CONTRIBUCIONES.md`, `docs/PREDEFENSA.md` |
-
-## Próximos pasos (entrega final)
-
-- Relleno RSAES-OAEP (PKCS #1 v2.2) y su costo; comparación de tiempos con OpenSSL.
-- Informe final con la estructura de 15 secciones de la descripción AG 07.
-- Presentación, reflexión individual de aprendizaje y defensa.
+| Entrega final | Relleno RSAES-OAEP (RFC 8017), comparación de tiempos con OpenSSL e informe final con las 15 secciones de la descripción AG 07 | `src/rsa_edu/oaep.py`, `scripts/comparar_openssl.py`, `resultados/openssl/`, `informe/final/` |

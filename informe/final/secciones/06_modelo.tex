@@ -1,0 +1,226 @@
+% ================================================================== 6
+\section{Modelo computacional y matemático}
+\label{sec:modelo}
+
+El modelo está escrito como datos en \texttt{src/rsa\_edu/modelo.py} (la tupla
+\texttt{MODELO} y los requisitos \texttt{REQUISITOS}). De ahí salen la tabla de
+correspondencia de esta sección y la verificación automática, así que el
+documento y el código no pueden contradecirse.
+
+% ------------------------------------------------------------------ 6.1
+\subsection{Representación formal del problema}
+
+El problema se representa como una séptupla
+$\mathcal{M} = (X, V, R, S, f, P, A)$:
+
+\begin{itemize}
+  \item \textbf{Entradas} $X = (p, q, e, m, \theta)$, con $\theta = (r, k,
+        \text{criba}, \text{tcr}, \text{semilla})$; en las claves aleatorias,
+        $(p, q)$ se reemplaza por un tamaño $b$ par.
+  \item \textbf{Variables} $V$, definidas a partir de $X$:
+\[
+\begin{aligned}
+n &= p\,q, & \varphi(n) &= (p-1)(q-1), & \lambda(n) &= \mathrm{mcm}(p-1, q-1),\\
+d &= e^{-1} \bmod \varphi(n), & d_p &= d \bmod (p-1), & d_q &= d \bmod (q-1),\\
+q_{inv} &= q^{-1} \bmod p, & c &= m^e \bmod n, & m' &= c^d \bmod n,
+\end{aligned}
+\]
+        además de $n - 1 = 2^s d'$ para Miller--Rabin y el costo $(T, \mathrm{ops})$.
+  \item \textbf{Restricciones} $R$: $p, q$ primos; $p \ne q$;
+        $\gcd(e, \varphi(n)) = 1$; $0 \le m < n$. En las claves aleatorias,
+        además, las condiciones de FIPS~186-5 (Tabla~\ref{tab:estandares}).
+  \item \textbf{Supuestos} $S$: enteros de precisión arbitraria y aleatoriedad
+        reproducible con semilla.
+  \item \textbf{Función objetivo} $f$: $\min_a \mathrm{costo}(a, x)$ sujeto a que la salida sea la correcta.
+  \item \textbf{Propiedades de corrección} $P$: $e\,d \equiv 1 \pmod{\varphi(n)}$;
+        $\mathrm{Dec}(\mathrm{Enc}(m)) = m$; $\prod F = n$ con $F$ primos;
+        $\mathrm{es\_primo}(n) \Leftrightarrow n$ primo.
+  \item \textbf{Alternativas} $A$: para cada etapa, el conjunto de algoritmos que
+        producen la misma salida (Tabla~\ref{tab:alternativas}).
+\end{itemize}
+
+El pipeline es la composición de tres funciones sobre el modelo:
+$\mathrm{Gen}: (b, \theta) \mapsto (n, e, d, p, q)$,
+$\mathrm{Enc}: (m, n, e) \mapsto c$ y
+$\mathrm{Dec}: (c, n, d, p, q) \mapsto m'$. Cada una se puede calcular con la
+alternativa base o con la optimizada (Figura~\ref{fig:modelo}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=6mm and 7mm, font=\small]
+  \node[dato] (x) {$X = (b \text{ o } p, q;\ e;\ m;\ \theta)$};
+  \node[mod=naranja, right=9mm of x, minimum width=3.2cm] (gen) {\textbf{Gen}\\ \footnotesize criba + MR $\mid$ sin criba};
+  \node[mod=naranja, right=9mm of gen, minimum width=2.8cm] (enc) {\textbf{Enc}\\ \footnotesize binaria $\mid$ ventana};
+  \node[mod=naranja, right=9mm of enc, minimum width=2.8cm] (dec) {\textbf{Dec}\\ \footnotesize directo $\mid$ TCR};
+  \node[dato, below=9mm of gen] (k) {$(n, e)$, $(d, p, q)$\\ $d_p, d_q, q_{inv}$};
+  \node[dato, below=9mm of enc] (c) {$c = m^e \bmod n$};
+  \node[dato, below=9mm of dec] (mp) {$m' = c^d \bmod n$};
+  \node[mod=verde, below=9mm of c, minimum width=8.4cm] (p) {\textbf{Propiedades:} $ed \equiv 1$; \ $m' = m$; \ restricciones $R$};
+  \node[mod=gris, below=5mm of p, minimum width=8.4cm] (f) {\textbf{Objetivo:} $\min_a \mathrm{costo}(a,x)$ \ s.\,a.\ propiedades \quad ($T$, ops)};
+  \draw[flecha] (x) -- (gen);
+  \draw[flecha] (gen) -- (enc);
+  \draw[flecha] (enc) -- (dec);
+  \draw[flecha] (gen) -- (k);
+  \draw[flecha] (enc) -- (c);
+  \draw[flecha] (dec) -- (mp);
+  \draw[flecha] (k) -- (p);
+  \draw[flecha] (c) -- (p);
+  \draw[flecha] (mp) -- (p);
+\end{tikzpicture}
+\caption{Modelo del pipeline: tres etapas con dos alternativas cada una, las
+variables que producen, las propiedades que deben cumplir y la función objetivo
+que las compara.}
+\label{fig:modelo}
+\end{figure}
+
+% ------------------------------------------------------------------ 6.2
+\subsection{Relación entre requisitos y componentes del modelo}
+
+Cada requisito del caso de uso (Tabla~\ref{tab:requisitos}) se satisface con
+componentes concretos del modelo, y cada componente se usa en algún requisito. En
+resumen:
+\begin{itemize}
+  \item RF1 (primalidad) usa la descomposición $n - 1 = 2^s d'$, la propiedad
+        $\mathrm{es\_primo}(n) \Leftrightarrow n$ primo y el parámetro $r$ de $\theta$.
+  \item RF2 (claves) usa $p, q, e, n, \varphi, \lambda, d$ y las restricciones
+        de primalidad, desigualdad y coprimalidad.
+  \item RF3 (cifrar y descifrar) usa $m, c, m'$, la restricción $0 \le m < n$
+        y la propiedad $\mathrm{Dec}(\mathrm{Enc}(m)) = m$.
+  \item RF4 (descifrado rápido) usa $d_p, d_q, q_{inv}$ y la función objetivo.
+  \item RF5 (ataque) usa la propiedad $\prod F = n$ con factores primos.
+  \item RF6 (comparar) usa el costo $(T, \mathrm{ops})$, la función objetivo y la semilla.
+  \item RF7 (OAEP) reutiliza RSAEP y RSADP sobre el mensaje rellenado.
+  \item RNF1 (enteros grandes) descansa en el supuesto de precisión arbitraria.
+\end{itemize}
+La función \texttt{modelo.verificar\_instancia} comprueba esta trazabilidad: la
+prueba M1 falla si algún requisito queda sin componente o si algún componente
+no está asociado a un requisito.
+
+% ------------------------------------------------------------------ 6.3
+\subsection{Justificación de la abstracción}
+
+\begin{itemize}
+  \item \textbf{Mensaje como entero} $0 \le m < n$: RSA opera en
+        $\mathbb{Z}_n$; el texto se reduce a este caso partiéndolo en bloques
+        (\texttt{rsa.cifrar\_texto}) o rellenándolo con OAEP, así el modelo no
+        necesita tratar cadenas.
+  \item \textbf{Costo como número de operaciones}: el tiempo depende de la máquina
+        y del intérprete; las multiplicaciones modulares y las divisiones, no. Por
+        eso la función objetivo se mide con el \texttt{Contador}, y el tiempo se usa
+        como confirmación (experimentos E1--E6).
+  \item \textbf{Primalidad probabilística aceptada}: se acepta un error
+        $\le 4^{-20}$ por encima de $\psi_{12}$, porque una prueba exacta (AKS,
+        ECPP) es mucho más lenta y ese error es menor que la probabilidad de un fallo
+        del hardware.
+  \item \textbf{Sin relleno en el modelo}: el relleno no cambia la aritmética,
+        solo transforma $m$ antes de RSAEP. RSAES-OAEP está implementado aparte y
+        reutiliza las primitivas del modelo.
+  \item \textbf{Seguridad reducida a la factorización}: el ataque que se modela es
+        factorizar $n$, que es el que justifica el tamaño de las claves.
+\end{itemize}
+
+% ------------------------------------------------------------------ 6.4
+\subsection{Correspondencia entre el modelo y la implementación}
+\label{sec:modelo-codigo}
+
+\begin{table}[htbp]
+\centering\scriptsize
+\caption{Correspondencia modelo $\rightarrow$ código (\texttt{python -m rsa\_edu modelo --correspondencia}).}
+\label{tab:correspondencia}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}l R{3.2cm} Y R{5.6cm}@{}}
+\toprule
+\textbf{Tipo} & \textbf{Componente} & \textbf{Definición} & \textbf{Implementación}\\
+\midrule
+entrada & $p, q$ & dos primos distintos o un tamaño $b$ & argumentos de \texttt{rsa.generar\_claves(p, q, e)} / \texttt{generar\_claves\_aleatorias(b)}\\
+entrada & $e$ & exponente público, $1 < e < \varphi(n)$ & argumento \texttt{e}; por defecto \texttt{rsa.elegir\_e} (65537)\\
+entrada & $m$ & mensaje, $0 \le m < n$ & argumento \texttt{m} de \texttt{rsa.cifrar(m, publica)}\\
+entrada & $\theta$ & rondas, ventana, criba, TCR, semilla & \texttt{RONDAS\_POR\_DEFECTO}, \texttt{ventana\_optima}, \texttt{ConfigPipeline}\\
+variable & $n = pq$ & módulo RSA & \texttt{ClavePublica.n} (registro inmutable)\\
+variable & $\varphi(n)$ & función de Euler & variable \texttt{phi} en \texttt{rsa.generar\_claves}\\
+variable & $\lambda(n)$ & función de Carmichael & \texttt{rsa.lambda\_carmichael} $\rightarrow$ \texttt{aritmetica.mcm}\\
+variable & $d = e^{-1} \bmod \varphi(n)$ & exponente privado & \texttt{ClavePrivada.d} $\leftarrow$ \texttt{inverso\_modular} $\rightarrow$ \texttt{euclides\_extendido}\\
+variable & $d_p, d_q, q_{inv}$ & parámetros del TCR & propiedades \texttt{ClavePrivada.dp}, \texttt{.dq}, \texttt{.qinv}\\
+variable & $n-1 = 2^s d'$ & descomposición de Miller--Rabin & \texttt{primalidad.descomponer(n)}\\
+variable & $c = m^e \bmod n$ & criptograma & \texttt{rsa.cifrar} $\rightarrow$ \texttt{exp\_modular\_rapida} o \texttt{\_ventana}\\
+variable & $m' = c^d \bmod n$ & mensaje recuperado & \texttt{rsa.descifrar} o \texttt{rsa.descifrar\_crt} (Garner)\\
+variable & $T$, ops & costo medido & \texttt{contador.Contador}; \texttt{time.perf\_counter}\\
+restricción & $p, q$ primos & primalidad de los factores & \texttt{primalidad.es\_primo} en \texttt{generar\_claves} (\texttt{ValueError})\\
+restricción & $p \ne q$ & primos distintos & comprobación en \texttt{generar\_claves} (\texttt{ValueError})\\
+restricción & $\gcd(e, \varphi(n)) = 1$ & $e$ invertible & \texttt{aritmetica.mcd} en \texttt{generar\_claves}\\
+restricción & $0 \le m < n$ & el mensaje cabe en el módulo & validación en \texttt{rsa.cifrar} / \texttt{descifrar}\\
+supuesto & precisión arbitraria & no hay desbordamiento & \texttt{int} nativo; enteros como texto en \texttt{formatos}\\
+supuesto & aleatoriedad reproducible & \texttt{random.Random(semilla)} & parámetro \texttt{rng} de \texttt{miller\_rabin}, \texttt{generar\_primo}, \texttt{pollard\_rho}\\
+objetivo & $\min$ ops s.\,a.\ $m' = m$ & minimizar el costo con corrección & comparación directo/TCR y binaria/ventana con \texttt{Contador}\\
+corrección & $ed \equiv 1 \pmod{\varphi(n)}$ & $d$ es inverso de $e$ & invariante de \texttt{inverso\_modular}; pruebas R y M\\
+corrección & $\mathrm{Dec}(\mathrm{Enc}(m)) = m$ & RSA recupera el mensaje & \texttt{descifrar(cifrar(m))} y \texttt{descifrar\_crt}; R1--R2\\
+corrección & $\prod F = n$, primos & factorización correcta & \texttt{factorizacion.factorizar}; F1--F4\\
+corrección & $\mathrm{es\_primo}(n) \Leftrightarrow n$ primo & exacto bajo $\psi_{12}$ & \texttt{miller\_rabin\_determinista} / \texttt{miller\_rabin}; P1--P11\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Precondiciones y poscondiciones de las funciones principales.}
+\label{tab:prepost}
+\begin{tabularx}{\textwidth}{@{}R{4.4cm} R{3.4cm} Y@{}}
+\toprule
+\textbf{Función} & \textbf{Precondición} & \textbf{Poscondición / invariante}\\
+\midrule
+\texttt{euclides\_extendido(a, b)} & $a, b \ge 0$ & $(g, x, y)$ con $ax + by = g = \gcd(a, b)$\\
+\texttt{exp\_modular\_rapida(b, e, m)} & $e \ge 0$, $m \ge 1$ & $= b^e \bmod m$ con a lo más $2\lfloor\log_2 e\rfloor + 1$ productos\\
+\texttt{miller\_rabin\_determinista(n)} & $n < \psi_{12}$ (si no, \texttt{ValueError}) & \texttt{True} $\iff$ $n$ primo\\
+\texttt{generar\_primo(b, rng)} & $b \ge 2$ & primo de exactamente $b$ bits; igual con y sin criba con la misma semilla\\
+\texttt{factorizar(n)} & $n \ge 1$ entero & lista ordenada $F$ con $\prod F = n$ y todo $f \in F$ primo\\
+\texttt{generar\_claves(p, q, e)} & $p \ne q$ primos, $\gcd(e, \varphi) = 1$ & $n = pq$, $ed \equiv 1 \pmod{\varphi}$\\
+\texttt{cifrar(m, pub)} / \texttt{descifrar(c, priv)} & $0 \le m, c < n$ & $\mathrm{Dec}(\mathrm{Enc}(m)) = m$\\
+\texttt{cifrar\_oaep(M, pub)} & $|M| \le k - 2h_{Len} - 2$ & $\texttt{descifrar\_oaep}(C) = M$; criptograma de $k$ bytes\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La correspondencia se comprueba con la instancia resuelta a mano. Cada fila
+compara el valor que calcula la biblioteca con una referencia independiente
+(\texttt{pow}, \texttt{math.gcd}, \texttt{math.lcm} y una división de prueba
+ingenua) y, al final, con los valores obtenidos a mano en la
+Sección~\ref{sec:instancia}:
+
+\lstinputlisting[style=datosancho, caption={Salida de \texttt{python -m rsa\_edu modelo} (instancia $p = 61$, $q = 53$, $e = 17$, $m = 65$).}]{salidas/modelo.txt}
+
+La fila «objetivo» muestra que, con la misma salida ($m' = 65$), cada
+alternativa hace un número distinto de multiplicaciones. En esta instancia tan
+pequeña el TCR hace incluso algunas más (19 frente a 16), pero sobre números de la
+mitad de bits; su ventaja aparece al crecer $n$ (experimento E4). Con otras
+instancias, como \texttt{modelo -p 89 -q 97 -e 0 -m 1234}, la verificación también
+da 33 de 33, y las entradas que violan una restricción se rechazan
+(\texttt{modelo -p 61 -q 51}: «q = 51 no es primo»).
+
+% ------------------------------------------------------------------ 6.5
+\subsection{Criterios de validez y limitaciones del modelo}
+
+\paragraph{Criterios de validez.} El modelo es válido si, para toda instancia que
+cumple las restricciones, se cumplen tres condiciones:
+\begin{enumerate}
+  \item cada valor del código coincide con la referencia independiente
+        (\texttt{modelo}, pruebas M1--M6);
+  \item las propiedades de corrección se cumplen en todas las pruebas, incluidas
+        las de escala hasta 4096 bits;
+  \item los costos medidos siguen el orden de crecimiento que predice el análisis
+        (20 de 20 ajustes, Sección~\ref{sec:discusion}).
+\end{enumerate}
+
+\paragraph{Limitaciones.}
+\begin{itemize}
+  \item La función objetivo cuenta operaciones de igual peso, pero una
+        multiplicación de 2048 bits cuesta más que una de 1024. Por eso el TCR,
+        con casi el mismo número de productos, es más rápido: sus números tienen la
+        mitad de bits.
+  \item El tiempo medido incluye el costo fijo del intérprete de Python, que no
+        está en el modelo; por eso los exponentes medidos quedan por debajo de los
+        teóricos.
+  \item La seguridad no está modelada más allá del ataque por factorización: no
+        hay canales laterales ni ataques de texto elegido.
+  \item La complejidad de Pollard Rho, $O(n^{1/4})$, es heurística: supone que
+        $x^2 + c$ se comporta como una función aleatoria.
+\end{itemize}
