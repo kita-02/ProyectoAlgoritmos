@@ -1,4 +1,4 @@
-"""Casos M1-M6 (Avance 8): el código implementa el modelo computacional.
+"""Casos M1-M6: el código implementa el modelo computacional.
 
 Cada componente del modelo (entradas, variables, restricciones, supuestos,
 función objetivo y propiedades de corrección) se comprueba sobre instancias

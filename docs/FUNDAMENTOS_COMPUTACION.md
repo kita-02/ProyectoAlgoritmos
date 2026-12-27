@@ -1,4 +1,4 @@
-# Fundamentos de computación aplicados (Avance 9, indicador AG-C7.1)
+# Fundamentos de computación aplicados (indicador AG-C7.1)
 
 Este documento identifica qué fundamentos de computación sostienen la
 solución y **dónde se aplican en el código, las pruebas y el análisis**. Sigue

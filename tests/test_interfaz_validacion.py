@@ -1,4 +1,4 @@
-"""G8 - pestaña Validación (Avance 9): técnica avanzada y ejecución de pruebas."""
+"""G8 - pestaña Validación: técnica avanzada y ejecución de pruebas."""
 from __future__ import annotations
 
 from pathlib import Path

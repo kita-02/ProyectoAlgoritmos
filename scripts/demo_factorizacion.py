@@ -1,7 +1,7 @@
 """Demo de factorización: división de prueba vs. Pollard Rho (Floyd) vs. Brent.
 
 Uso (desde la raíz del repositorio):
-    python scripts/demo_factorizacion.py                       # n = 3233 (Avance 1)
+    python scripts/demo_factorizacion.py                       # n = 3233 (ejemplo manual)
     python scripts/demo_factorizacion.py 561 600851475143      # números propuestos
     python scripts/demo_factorizacion.py 1099506259969 --semilla 2026
 

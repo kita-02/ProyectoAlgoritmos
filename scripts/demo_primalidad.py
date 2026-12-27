@@ -25,7 +25,7 @@ if hasattr(sys.stdout, "reconfigure"):
 from rsa_edu.primalidad import (LIMITE_DETERMINISTA, division_tentativa,  # noqa: E402
                                 miller_rabin, miller_rabin_determinista)
 
-INSTANCIA_CONOCIDA = [61, 53, 561, 3233]     # p, q, un Carmichael y el n del Avance 1
+INSTANCIA_CONOCIDA = [61, 53, 561, 3233]     # p, q, un Carmichael y el n del ejemplo manual
 LIMITE_DIVISION = 2**44                      # cerca de 1 s; sobre este valor dividir es muy lento
 
 

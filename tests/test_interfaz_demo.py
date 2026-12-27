@@ -1,4 +1,4 @@
-"""G10 - pestaña Demo completa (Avance 11): flujo completo validado."""
+"""G10 - pestaña Demo completa: flujo completo validado."""
 from __future__ import annotations
 
 import pytest

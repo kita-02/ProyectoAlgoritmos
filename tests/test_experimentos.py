@@ -1,4 +1,4 @@
-"""X1-X6: procedimiento experimental (Avance 6).
+"""X1-X6: procedimiento experimental.
 
 Comprueban con una configuración diminuta que el benchmark produce datos
 correctos y con el formato esperado, que dos corridas dan exactamente los

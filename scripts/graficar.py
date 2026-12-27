@@ -1,7 +1,7 @@
 """Tablas y figuras a partir de resultados/<nombre>/E*.csv.
 
 Uso (desde la raíz del repositorio):
-    python scripts/graficar.py                       # resultados/preliminar
+    python scripts/graficar.py                       # resultados/definitivo
     python scripts/graficar.py resultados/definitivo
 
 Escribe en la misma carpeta:
@@ -217,7 +217,7 @@ def tablas(carpeta: Path, datos: dict[str, pd.DataFrame]) -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("carpeta", nargs="?", default=str(RAIZ / "resultados" / "preliminar"))
+    ap.add_argument("carpeta", nargs="?", default=str(RAIZ / "resultados" / "definitivo"))
     a = ap.parse_args(argv)
     carpeta = Path(a.carpeta)
     datos = {e: d for e in ORDEN if (d := cargar(carpeta, e)) is not None and len(d)}

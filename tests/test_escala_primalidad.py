@@ -1,4 +1,4 @@
-"""Casos S-P1 a S-P7 (Avance 9): primalidad a gran escala y técnica avanzada.
+"""Casos S-P1 a S-P7: primalidad a gran escala y técnica avanzada.
 
 Primos de Mersenne de hasta 2281 bits, compuestos con factores grandes,
 el pseudoprimo fuerte psi_12 que engaña a las 12 bases fijas, generación de

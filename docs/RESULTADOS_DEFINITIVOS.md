@@ -1,4 +1,4 @@
-# Resultados experimentales definitivos y discusión técnica (Avance 10)
+# Resultados experimentales definitivos y discusión técnica
 
 Todos los números de este documento salen de los archivos de
 `resultados/definitivo/` y se pueden regenerar con los comandos de la
@@ -19,7 +19,7 @@ python scripts/ajuste_complejidad.py resultados/definitivo       # ajustes.md (t
 Los tres pasos se encadenan con `python scripts/corrida_experimentos.py --modo completa`
 (o `--modo rapida`: los mismos seis experimentos con tamaños reducidos,
 `config/rapido.json`, en 2 a 3 minutos). Es lo que ejecuta el botón *Correr
-experimentos* de la pestaña **Experimentos (A10)** de la interfaz. Esas corridas
+experimentos* de la pestaña **Experimentos** de la interfaz. Esas corridas
 se guardan en `resultados/corrida_completa/` y `resultados/corrida_rapida/`, no
 en `resultados/definitivo/`.
 

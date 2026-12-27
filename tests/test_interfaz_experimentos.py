@@ -1,4 +1,4 @@
-"""G9 - pestaña Experimentos (Avance 10): lectura de los resultados definitivos."""
+"""G9 - pestaña Experimentos: lectura de los resultados definitivos."""
 from __future__ import annotations
 
 from pathlib import Path

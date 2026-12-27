@@ -1,4 +1,4 @@
-"""Casos IO1-IO4 (Avance 9): interoperabilidad con OpenSSL.
+"""Casos IO1-IO4: interoperabilidad con OpenSSL.
 
 Pruebas especializadas que comprueban que las claves de rsa_edu son claves
 RSA válidas para una implementación profesional (OpenSSL, a través de la

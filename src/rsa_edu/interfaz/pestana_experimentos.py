@@ -1,4 +1,4 @@
-"""Pestaña «Experimentos (Avance 10)»: correr los experimentos y ver tablas, gráficos y ajustes."""
+"""Pestaña «Experimentos»: correr los experimentos y ver tablas, gráficos y ajustes."""
 from __future__ import annotations
 
 import csv
@@ -163,7 +163,7 @@ def correr_experimentos(modo: str, avisar: Callable[[str], None] = print,
 
 # ---------------------------------------------------------------- ventana
 class PestanaExperimentos:
-    titulo = "Experimentos (A10)"
+    titulo = "Experimentos"
 
     def __init__(self, padre, app) -> None:
         import tkinter as tk
@@ -174,7 +174,7 @@ class PestanaExperimentos:
         self.app, self.ui, self.tk = app, ui, tk
         self.imagen = None
         self.marco = ttk.Frame(padre)
-        ui.descripcion(self.marco, "Avance 10. Aquí se corren los experimentos E1 a E6 "
+        ui.descripcion(self.marco, "Aquí se corren los experimentos E1 a E6 "
                        "(scripts/corrida_experimentos.py: benchmark.py → graficar.py → "
                        "ajuste_complejidad.py) y se ven sus resultados: dónde se guardan, "
                        "la tabla, el gráfico y el contraste con la complejidad teórica.")

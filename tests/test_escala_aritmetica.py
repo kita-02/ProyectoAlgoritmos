@@ -1,4 +1,4 @@
-"""Casos S-A1 a S-A5 (Avance 9): aritmética modular a gran escala.
+"""Casos S-A1 a S-A5: aritmética modular a gran escala.
 
 Operandos de 2048 a 8192 bits. Referencia independiente: pow() de Python
 (implementado en C) y math.gcd. Se ejecutan con:  pytest -m escala

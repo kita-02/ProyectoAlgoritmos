@@ -58,16 +58,16 @@ con relleno OAEP), \emph{Exponenciación modular}, \emph{Primalidad},
 base y el optimizado con la misma semilla. Las cuatro siguientes muestran el
 proyecto:
 \begin{itemize}
-  \item \emph{Modelo (A8)}: comprueba los 33 componentes del modelo sobre una
+  \item \emph{Modelo}: comprueba los 33 componentes del modelo sobre una
         instancia pequeña, muestra la correspondencia con el código y los
         requisitos, y rechaza una entrada inválida.
-  \item \emph{Validación (A9)}: demuestra la técnica avanzada y ejecuta grupos de
+  \item \emph{Validación}: demuestra la técnica avanzada y ejecuta grupos de
         pruebas (básicas, integración, modelo, escala), con el resultado por archivo.
-  \item \emph{Experimentos (A10)}: corre los experimentos (rápida, de 2 a 3
+  \item \emph{Experimentos}: corre los experimentos (rápida, de 2 a 3
         minutos, o completa, de unos 55), muestra el avance y la carpeta donde se
         guardan, y para cada experimento la tabla, el gráfico y el ajuste con la
         teoría.
-  \item \emph{Demo completa (A11)}: ejecuta el flujo completo y lo dibuja como un
+  \item \emph{Demo completa}: ejecuta el flujo completo y lo dibuja como un
         diagrama de seis etapas que se marcan al terminar cada una.
 \end{itemize}
 Cada pestaña muestra los resultados en tablas y una línea verde ($\checkmark$) o
@@ -162,14 +162,14 @@ Emmi Huaman & \texttt{rsa.py}, \texttt{oaep.py}, \texttt{pipeline.py}, \texttt{f
 
 \noindent «E2: $n$» y «E3: $n$» son los números de commit de los paquetes de la
 Entrega~2 y de la Entrega~3, que cada integrante publica en GitHub desde su
-propia cuenta. El detalle por avance está en \texttt{docs/MATRIZ\_CONTRIBUCIONES.md}.
+propia cuenta.
 
 % ------------------------------------------------------------------ D
 \subsection{Anexo D. Evidencias de seguimiento}
 \label{anx:seguimiento}
 
-La bitácora completa está en \texttt{docs/BITACORA\_GRUPAL.md}. Las fechas
-corresponden a los commits del repositorio y a las sesiones de avance.
+Resumen de la bitácora grupal del proyecto. Las fechas corresponden a los
+commits del repositorio y a las sesiones de seguimiento.
 
 \begin{longtable}{@{}p{1.9cm} p{5.3cm} p{5.0cm} p{2.4cm}@{}}
 \caption{Bitácora del grupo: avances, decisiones y cambios.}\label{tab:bitacora}\\
@@ -235,13 +235,12 @@ ProyectoAlgoritmos/
 |-- data/instancias/    primos.json, semiprimos.json, adversos.json (semilla 2026)
 |-- resultados/
 |     piloto/           corrida_1/, corrida_2/, reproducibilidad.md
-|     preliminar/       datos de la Entrega 2
+|     preliminar/       experimentos preliminares
 |     definitivo/       E1.csv ... E6.csv, metadatos.json, figuras/, tablas/, ajustes.*
 |     openssl/          comparacion.csv, comparacion.md, metadatos.json
 |-- docs/               DOCUMENTACION_TECNICA, MODELO_COMPUTACIONAL, TECNICA_AVANZADA,
-|                       FUNDAMENTOS_COMPUTACION, RESULTADOS_DEFINITIVOS, PREDEFENSA,
-|                       MATRIZ_CONTRIBUCIONES, BITACORA_GRUPAL
-|-- informe/            entrega2/ y final/ (este informe: LaTeX y PDF)
+|                       FUNDAMENTOS_COMPUTACION, RESULTADOS_DEFINITIVOS
+|-- informe/final/      este informe (LaTeX por secciones y PDF)
 |-- .github/workflows/  pruebas.yml (integración continua)
 |-- README.md  CHANGELOG.md  requirements.txt  pyproject.toml  pytest.ini
 \end{lstlisting}

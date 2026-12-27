@@ -1,4 +1,4 @@
-"""Pestaña «Validación (Avance 9)»: técnica avanzada y pruebas automatizadas."""
+"""Pestaña «Validación»: técnica avanzada y pruebas automatizadas."""
 from __future__ import annotations
 
 import random
@@ -196,7 +196,7 @@ def ejecutar_pruebas(grupo: str, raiz: Path | None = None) -> ResultadoPruebas:
 
 # ---------------------------------------------------------------- ventana
 class PestanaValidacion:
-    titulo = "Validación (A9)"
+    titulo = "Validación"
 
     def __init__(self, padre, app) -> None:
         import tkinter as tk
@@ -206,7 +206,7 @@ class PestanaValidacion:
 
         self.app, self.ui = app, ui
         self.marco = ttk.Frame(padre)
-        ui.descripcion(self.marco, "Avance 9. Técnica avanzada central: Miller-Rabin para "
+        ui.descripcion(self.marco, "Técnica avanzada central: Miller-Rabin para "
                        "generar los primos de RSA, con sus requisitos, limitaciones y "
                        "situaciones de aplicación. Debajo se ejecutan las pruebas finales "
                        "(básicas, límite, adversas, de integración y de escala).")

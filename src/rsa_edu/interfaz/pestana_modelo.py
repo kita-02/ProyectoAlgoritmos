@@ -1,4 +1,4 @@
-"""Pestaña «Modelo (Avance 8)»: el modelo computacional comprobado sobre una instancia."""
+"""Pestaña «Modelo»: el modelo computacional comprobado sobre una instancia."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -75,7 +75,7 @@ def filas_requisitos() -> list[tuple[str, ...]]:
 
 # ---------------------------------------------------------------- ventana
 class PestanaModelo:
-    titulo = "Modelo (A8)"
+    titulo = "Modelo"
 
     def __init__(self, padre, app) -> None:
         from tkinter import ttk
@@ -84,7 +84,7 @@ class PestanaModelo:
 
         self.app, self.ui = app, ui
         self.marco = ttk.Frame(padre)
-        ui.descripcion(self.marco, "Avance 8. El modelo matemático del problema (entradas, "
+        ui.descripcion(self.marco, "El modelo matemático del problema (entradas, "
                        "variables, restricciones, supuestos, función objetivo y propiedades de "
                        "corrección) está escrito en src/rsa_edu/modelo.py. Aquí se comprueba "
                        "cada componente sobre una instancia pequeña, comparándolo con una "

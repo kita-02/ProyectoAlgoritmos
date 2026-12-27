@@ -1,4 +1,4 @@
-"""G7 - pestaña Modelo (Avance 8): lógica, sin pantalla."""
+"""G7 - pestaña Modelo: lógica, sin pantalla."""
 from __future__ import annotations
 
 from rsa_edu.interfaz.pestana_modelo import (filas_comprobacion, filas_correspondencia,

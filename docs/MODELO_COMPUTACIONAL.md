@@ -1,4 +1,4 @@
-# Modelo computacional del problema (Avance 8)
+# Modelo computacional del problema
 
 Este documento escribe de forma explícita el modelo matemático que resuelve
 `rsa_edu` y muestra **dónde está cada parte del modelo en el código**. La

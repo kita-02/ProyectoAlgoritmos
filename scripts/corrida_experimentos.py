@@ -1,6 +1,6 @@
 """Corre los experimentos E1-E6 de principio a fin: mediciones, gráficos y ajustes.
 
-Es lo que ejecuta el botón «Correr experimentos» de la pestaña Experimentos (A10)
+Es lo que ejecuta el botón «Correr experimentos» de la pestaña Experimentos
 de la interfaz, y también se puede usar desde la terminal:
 
     python scripts/corrida_experimentos.py --modo rapida     # ~2-3 min, tamaños reducidos

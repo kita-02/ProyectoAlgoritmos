@@ -20,7 +20,7 @@ def oraculo(n: int) -> list[int]:
     return sorted(factorint(n, multiple=True)) if n > 1 else []
 
 
-# F1 - casos básicos resueltos a mano (Avance 1: 3233 = 53 x 61)
+# F1 - casos básicos resueltos a mano (ejemplo manual: 3233 = 53 x 61)
 @pytest.mark.parametrize("metodo", METODOS)
 @pytest.mark.parametrize("n,esperado", [(1, []), (2, [2]), (3233, [53, 61]),
                                         (561, [3, 11, 17]), (1024, [2] * 10),

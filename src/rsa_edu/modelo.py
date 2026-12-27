@@ -1,4 +1,4 @@
-"""Modelo computacional del problema y su correspondencia con el código (Avance 8).
+"""Modelo computacional del problema y su correspondencia con el código.
 
 El modelo matemático de la biblioteca se escribe aquí de forma explícita como
 una lista de componentes (entradas, variables, restricciones, supuestos,

@@ -1,4 +1,4 @@
-"""G11 - correr los experimentos desde la interfaz (Avance 10): benchmark -> gráficos -> ajustes."""
+"""G11 - correr los experimentos desde la interfaz: benchmark -> gráficos -> ajustes."""
 from __future__ import annotations
 
 import json

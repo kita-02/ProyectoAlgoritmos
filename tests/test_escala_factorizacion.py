@@ -1,4 +1,4 @@
-"""Casos S-F1 a S-F5 (Avance 9): factorización a gran escala y límites del ataque.
+"""Casos S-F1 a S-F5: factorización a gran escala y límites del ataque.
 
 Semiprimos balanceados de 64 a 80 bits con Pollard-Rho-Brent, números
 famosos (2^64 + 1, números de Fermat), muchos factores repetidos y la

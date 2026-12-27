@@ -15,8 +15,8 @@ from .pestana_primalidad import PestanaPrimalidad
 from .pestana_rsa import PestanaRSA
 from .pestana_validacion import PestanaValidacion
 
-# Entrega 2: usar los algoritmos. Entrega 3 (avances 8 a 11): modelo, validación,
-# experimentos definitivos y demostración completa.
+# Primero, usar los algoritmos; después, el modelo, la validación,
+# los experimentos y la demostración completa.
 PESTANAS = (PestanaRSA, PestanaExponenciacion, PestanaPrimalidad, PestanaFactorizacion,
             PestanaOptimizacion, PestanaModelo, PestanaValidacion, PestanaExperimentos,
             PestanaDemo)

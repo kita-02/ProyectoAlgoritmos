@@ -1,7 +1,7 @@
 """Traza completa del pipeline RSA sobre una instancia pequeña.
 
 Uso (desde la raíz del repositorio):
-    python scripts/traza_instancia.py                          # p=61, q=53, e=17, m=65 (Avance 1)
+    python scripts/traza_instancia.py                          # p=61, q=53, e=17, m=65 (ejemplo manual)
     python scripts/traza_instancia.py --p 89 --q 97 --m 1234   # instancia propuesta en la sesión
     python scripts/traza_instancia.py --p 61 --q 51            # caso inválido: q no es primo
 
@@ -64,7 +64,7 @@ def main() -> int:
     ap.add_argument("--m", type=int, default=65)
     a = ap.parse_args()
     if a.e is None and (a.p, a.q, a.m) == (61, 53, 65):
-        a.e = 17                                   # instancia exacta del Avance 1
+        a.e = 17                                   # instancia exacta del ejemplo manual
 
     print("=" * 64)
     print(f" Instancia: p = {a.p}, q = {a.q}, e = {a.e or 'automático'}, m = {a.m}")

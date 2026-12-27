@@ -1,4 +1,4 @@
-# Técnica avanzada central: primalidad probabilística para generar claves RSA (Avance 9)
+# Técnica avanzada central: primalidad probabilística para generar claves RSA
 
 La línea del proyecto es una *biblioteca educativa de teoría de números y
 cifrado*. La técnica avanzada que sostiene todo el sistema es la **prueba de

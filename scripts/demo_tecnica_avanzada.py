@@ -1,5 +1,5 @@
 """Demostración de la técnica avanzada central: primalidad probabilística
-(Miller-Rabin) aplicada a la generación de primos para RSA (Avance 9).
+(Miller-Rabin) aplicada a la generación de primos para RSA.
 
 Uso (desde la raíz del repositorio):
     python scripts/demo_tecnica_avanzada.py                 # 1024 y 2048 bits

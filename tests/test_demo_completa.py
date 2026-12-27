@@ -1,4 +1,4 @@
-"""Caso I8 (Avance 11): la demostración completa del sistema termina validada."""
+"""Caso I8: la demostración completa del sistema termina validada."""
 from __future__ import annotations
 
 import csv

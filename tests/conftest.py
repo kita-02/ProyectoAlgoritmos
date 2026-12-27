@@ -21,7 +21,7 @@ PRIMOS_CONOCIDOS = [2, 3, 5, 7, 61, 53, 7919, 65537, 2147483647, 1000000007,
                     2305843009213693951, 618970019642690137449562111,
                     2 ** 127 - 1]
 
-# Instancia del Avance 1 (resuelta a mano en el informe)
+# Instancia del ejemplo manual (resuelta a mano en el informe)
 P, Q, E, M, C, D = 61, 53, 17, 65, 2790, 2753
 
 

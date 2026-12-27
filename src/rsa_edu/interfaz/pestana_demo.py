@@ -1,4 +1,4 @@
-"""Pestaña «Demo completa (Avance 11)»: de la instancia al resultado validado."""
+"""Pestaña «Demo completa»: de la instancia al resultado validado."""
 from __future__ import annotations
 
 import random
@@ -179,7 +179,7 @@ def dibujar_flujo(lienzo, estados: list[str], detalles: dict[int, str]) -> None:
 
 
 class PestanaDemo:
-    titulo = "Demo completa (A11)"
+    titulo = "Demo completa"
 
     def __init__(self, padre, app) -> None:
         import tkinter as tk
@@ -189,7 +189,7 @@ class PestanaDemo:
 
         self.app, self.ui = app, ui
         self.marco = ttk.Frame(padre)
-        ui.descripcion(self.marco, "Avance 11. Flujo de ejecución completo del sistema, desde la "
+        ui.descripcion(self.marco, "Flujo de ejecución completo del sistema, desde la "
                        "preparación de una instancia hasta la producción y validación de "
                        "resultados: genera y guarda la clave, la vuelve a leer, ejecuta cada "
                        "alternativa, verifica contra referencias externas, ataca una clave "

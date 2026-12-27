@@ -1,7 +1,7 @@
 """Compara los resultados medidos con el análisis teórico de complejidad.
 
 Uso (desde la raíz del repositorio):
-    python scripts/ajuste_complejidad.py                       # resultados/preliminar
+    python scripts/ajuste_complejidad.py                       # resultados/definitivo
     python scripts/ajuste_complejidad.py resultados/definitivo
 
 Para cada alternativa ajusta por mínimos cuadrados el modelo que predice la
@@ -163,7 +163,7 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("carpeta", nargs="?", default=str(RAIZ / "resultados" / "preliminar"))
+    ap.add_argument("carpeta", nargs="?", default=str(RAIZ / "resultados" / "definitivo"))
     a = ap.parse_args(argv)
     carpeta = Path(a.carpeta)
     filas = ajustes(carpeta)

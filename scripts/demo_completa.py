@@ -1,4 +1,4 @@
-"""Demostración completa del sistema, de la instancia al resultado validado (Avance 11).
+"""Demostración completa del sistema, de la instancia al resultado validado.
 
 Uso (desde la raíz del repositorio):
     python scripts/demo_completa.py                       # clave de 1024 bits, semilla 2026

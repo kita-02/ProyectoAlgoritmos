@@ -1,4 +1,4 @@
-"""Casos S-R1 a S-R5 (Avance 9): RSA de extremo a extremo a gran escala.
+"""Casos S-R1 a S-R5: RSA de extremo a extremo a gran escala.
 
 Claves FIPS 186-5 de 2048, 3072 y 4096 bits, textos largos en bloques,
 equivalencia de las configuraciones del pipeline a 2048 bits y la mejora del
