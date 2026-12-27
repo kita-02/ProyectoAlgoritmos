@@ -78,3 +78,17 @@ def test_IO4_operacion_cruda_coincide(clave_propia):
     nums = k.private_numbers()
     assert cifrar(m, clave_propia.publica) == pow(m, nums.public_numbers.e, nums.public_numbers.n)
     assert pow(cifrar(m, clave_propia.publica), nums.d, n) == m and e == 65537
+
+
+@pytest.mark.escala
+def test_IO5_comparacion_de_rendimiento_con_openssl(tmp_path):
+    """scripts/comparar_openssl.py: mismos resultados que OpenSSL y tabla de tiempos."""
+    import sys
+    from pathlib import Path
+    raiz = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(raiz / "scripts"))
+    import comparar_openssl
+    assert comparar_openssl.main(["--rep", "1", "--salida", str(tmp_path)]) == 0
+    texto = (tmp_path / "comparacion.md").read_text(encoding="utf-8")
+    assert "descifrar OAEP" in texto and "RSADP" in texto
+    assert (tmp_path / "metadatos.json").exists()

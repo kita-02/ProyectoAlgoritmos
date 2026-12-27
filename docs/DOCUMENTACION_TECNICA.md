@@ -69,7 +69,7 @@ versiones son los estándares que dicen cómo usarlo:
 |---|---|---|
 | Generación de claves aleatorias | **NIST FIPS 186-5** (2023), apéndice A.1 | e = 65537; p y q de b/2 bits con los dos bits altos en 1; mcd(e, p−1) = mcd(e, q−1) = 1; \|p − q\| > 2^(b/2 − 100); d = e⁻¹ mod λ(n) con d > 2^(b/2) |
 | Primitivas de cifrado y descifrado | **PKCS #1 v2.2** (RFC 8017, 2016) | RSAEP c = m^e mod n y RSADP m = c^d mod n; descifrado por TCR con la representación (p, q, dP, dQ, qInv) de la sección 3.2 |
-| Relleno | PKCS #1 v2.2, RSAES-OAEP | **pendiente para la entrega final**: por ahora se usa RSA «de libro de texto» (sin relleno), adecuado para estudiar los algoritmos pero no seguro |
+| Relleno | PKCS #1 v2.2, RSAES-OAEP (sección 7.1) | `oaep.py`: EM = 0x00 ‖ maskedSeed ‖ maskedDB con MGF1-SHA-256; mensaje de hasta k − 2·hLen − 2 bytes (190 con 2048 bits); un único error de descifrado. Los experimentos y el modelo estudian la primitiva sin relleno (RSA «de libro de texto»), adecuada para estudiar los algoritmos pero no seguro |
 
 Versiones anteriores de PKCS #1: v1.5 (RFC 2313, relleno hoy vulnerable), v2.0
 (RFC 2437, introduce OAEP) y v2.1 (RFC 3447). Las optimizaciones estudiadas
@@ -92,6 +92,7 @@ Arquitectura en capas: cada módulo solo importa de capas inferiores.
 | 2 | `factorizacion.py` | Camila | división de prueba, Pollard Rho (Floyd), Brent, `factorizar` |
 | 2 | `ataque.py` | Camila | `romper_clave(n, e)`: factoriza n y recupera d |
 | 3 | `rsa.py` | Emmi | claves (manual y FIPS 186-5), cifrar, descifrar, descifrar por TCR, texto en bloques |
+| 3 | `oaep.py` | Emmi | RSAES-OAEP (RFC 8017): I2OSP, OS2IP, MGF1, cifrar y descifrar con relleno, texto en bloques OAEP |
 | 3 | `pipeline.py` | Emmi | `ConfigPipeline` y `ejecutar_pipeline` (claves → cifrado → descifrado) |
 | 3 | `formatos.py` | Emmi | lectura y validación de instancias y claves (JSON) y resultados (CSV) |
 | Interfaz | `__main__.py` | Emmi | CLI `python -m rsa_edu` |
@@ -269,7 +270,8 @@ resultados/
 
 ## 11. Limitaciones conocidas
 
-- RSA sin relleno: determinista y maleable; OAEP queda pendiente para la entrega final.
+- RSA sin relleno (la primitiva que se estudia y se mide) es determinista y maleable; para texto se ofrece RSAES-OAEP (`oaep.py`, `--oaep`).
+- Frente a OpenSSL, el descifrado de `rsa_edu` es unas 22 a 29 veces más lento (`scripts/comparar_openssl.py`, `resultados/openssl/`).
 - Las operaciones no son de tiempo constante: no usar con datos reales.
 - La división de prueba se vuelve inviable sobre unos 48 bits (cada bit
   multiplica su tiempo por ≈ 1,41) y Pollard Rho / Brent sobre unos 100 bits

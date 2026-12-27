@@ -1,0 +1,10 @@
+{
+  "fecha": "2026-12-23T16:54:05",
+  "semilla": 2026,
+  "repeticiones": 9,
+  "rsa_edu": "0.3.0",
+  "cryptography": "41.0.7",
+  "python": "3.12.3",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "openssl": "OpenSSL 3.0.13 30 Jan 2024"
+}

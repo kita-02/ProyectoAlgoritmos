@@ -180,6 +180,32 @@ y recuperan todos los mensajes.
 - Reducción de Montgomery para evitar divisiones en las multiplicaciones modulares.
 - Paralelizar la búsqueda de p y q (son independientes).
 
+### Comparación con OpenSSL (RSA-2048)
+
+`python scripts/comparar_openssl.py --rep 9` mide, con la misma clave y los
+mismos mensajes, y después de verificar que los resultados coinciden con los de
+OpenSSL 3.0 (biblioteca `cryptography`), la mediana de cada operación
+(`resultados/openssl/`):
+
+| Operación (RSA-2048) | Alternativa | ms (mediana) | Veces el tiempo de OpenSSL |
+|---|---|---:|---:|
+| generar clave | OpenSSL | 178.150 | 1.0 |
+| generar clave | rsa_edu (criba + Miller-Rabin) | 546.287 | 3.1 |
+| cifrar OAEP | OpenSSL | 0.051 | 1.0 |
+| cifrar OAEP | rsa_edu | 0.214 | 4.2 |
+| descifrar OAEP | OpenSSL (TCR) | 0.394 | 1.0 |
+| descifrar OAEP | rsa_edu (TCR) | 11.534 | 29.2 |
+| RSADP (c^d mod n) | rsa_edu directo | 36.073 | 91.5 |
+| RSADP (c^d mod n) | rsa_edu TCR | 11.464 | 29.1 |
+| RSADP (c^d mod n) | rsa_edu TCR + ventana | 8.689 | 22.0 |
+| RSADP (c^d mod n) | pow() de Python (en C, sin TCR) | 26.400 | 66.9 |
+
+OpenSSL descifra unas 22 veces más rápido que nuestra mejor variante: usa
+aritmética de precisión múltiple en C y ensamblador, con multiplicación de
+Montgomery. La diferencia es de implementación, no de algoritmo: OpenSSL
+también usa el TCR, y nuestro TCR con ventana en Python es 3 veces más rápido
+que `pow()` de C sin TCR. Es la misma conclusión del prototipo con `gmpy2`.
+
 ## Referencias
 
 - T. H. Cormen et al., *Introduction to Algorithms*, 4.ª ed., MIT Press, 2022, cap. 31.
