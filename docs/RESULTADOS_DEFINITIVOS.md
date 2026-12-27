@@ -16,6 +16,13 @@ python scripts/graficar.py resultados/definitivo                 # figuras/ y ta
 python scripts/ajuste_complejidad.py resultados/definitivo       # ajustes.md (teoría frente a medición)
 ```
 
+Los tres pasos se encadenan con `python scripts/corrida_experimentos.py --modo completa`
+(o `--modo rapida`: los mismos seis experimentos con tamaños reducidos,
+`config/rapido.json`, en 2 a 3 minutos). Es lo que ejecuta el botón *Correr
+experimentos* de la pestaña **Experimentos (A10)** de la interfaz. Esas corridas
+se guardan en `resultados/corrida_completa/` y `resultados/corrida_rapida/`, no
+en `resultados/definitivo/`.
+
 | Archivo | Contenido |
 |---|---|
 | `resultados/definitivo/E1.csv` … `E6.csv` | Una fila por algoritmo e instancia: mediana, mínimo, máximo, coeficiente de variación, operaciones, memoria pico, `ok`, `estable` |
