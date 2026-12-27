@@ -10,13 +10,13 @@ venv/
 clave.json
 
 # LaTeX (auxiliares)
-informe/*.aux
-informe/*.log
-informe/*.out
-informe/*.toc
-informe/*.fls
-informe/*.fdb_latexmk
-informe/*.synctex.gz
+informe/**/*.aux
+informe/**/*.log
+informe/**/*.out
+informe/**/*.toc
+informe/**/*.fls
+informe/**/*.fdb_latexmk
+informe/**/*.synctex.gz
 
 # Sistema operativo / editores
 .DS_Store
@@ -24,5 +24,14 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Salida de scripts/demo_completa.py (se regenera)
-resultados/demo/
+# Salida de scripts/flujo_completo.py (se regenera)
+resultados/flujo/
+
+# Corridas de experimentos lanzadas desde la interfaz o scripts/corrida_experimentos.py
+# (se regeneran; la evidencia del informe es resultados/definitivo/)
+resultados/corrida_rapida/
+resultados/corrida_completa/
+
+# Cobertura
+.coverage
+htmlcov/
