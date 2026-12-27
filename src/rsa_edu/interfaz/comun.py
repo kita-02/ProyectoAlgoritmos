@@ -110,3 +110,19 @@ def raiz_proyecto() -> "Path":
     if (candidata / "tests").is_dir() and (candidata / "resultados").is_dir():
         return candidata
     return Path.cwd()
+
+
+def abrir_carpeta(carpeta: "Path") -> None:
+    """Abre la carpeta en el explorador de archivos del sistema."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    carpeta = Path(carpeta)
+    if not carpeta.is_dir():
+        raise ValueError(f"La carpeta {carpeta} todavía no existe.")
+    if sys.platform.startswith("win"):
+        os.startfile(str(carpeta))  # type: ignore[attr-defined]
+    else:
+        subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(carpeta)])

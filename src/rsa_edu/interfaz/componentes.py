@@ -200,3 +200,63 @@ def grafico_barras(lienzo: tk.Canvas, categorias: list[str],
         lienzo.create_text(x + 18, y + 6, text=nombre, anchor="w", font=("TkDefaultFont", 9))
         x += 30 + 8 * len(nombre)
     lienzo.configure(height=y + 24)
+
+
+def ejecutar_con_avance(raiz: tk.Misc, estado: tk.StringVar | None, mensaje: str,
+                        tarea: Callable[[Callable[..., None]], Any],
+                        al_avanzar: Callable[..., None], al_terminar: Callable[[Any], None],
+                        botones: list[ttk.Button] | tuple = ()) -> None:
+    """Como ``ejecutar``, pero ``tarea(avisar)`` puede informar su avance mientras corre.
+
+    Cada ``avisar(*datos)`` llega a ``al_avanzar(*datos)`` en el hilo de la ventana, en
+    orden, así la ventana muestra el progreso (el flujo de la demo, las líneas de la
+    corrida de experimentos) sin congelarse.
+    """
+    if SINCRONO:
+        try:
+            al_terminar(tarea(al_avanzar))
+        except (ValueError, TypeError, RuntimeError) as exc:
+            mostrar_error(exc)
+        return
+
+    import queue
+    cola: queue.Queue = queue.Queue()
+    for b in botones:
+        b.state(["disabled"])
+    if estado is not None:
+        estado.set(mensaje)
+    caja: dict[str, Any] = {}
+
+    def trabajo() -> None:
+        try:
+            caja["ok"] = tarea(lambda *datos: cola.put(datos))
+        except Exception as exc:  # se muestra en la ventana
+            caja["error"] = exc
+
+    hilo = threading.Thread(target=trabajo, daemon=True)
+    hilo.start()
+
+    def vaciar() -> None:
+        while True:
+            try:
+                datos = cola.get_nowait()
+            except queue.Empty:
+                return
+            al_avanzar(*datos)
+
+    def revisar() -> None:
+        vaciar()
+        if hilo.is_alive():
+            raiz.after(60, revisar)
+            return
+        vaciar()
+        for b in botones:
+            b.state(["!disabled"])
+        if estado is not None:
+            estado.set("Listo.")
+        if "error" in caja:
+            mostrar_error(caja["error"])
+        else:
+            al_terminar(caja["ok"])
+
+    raiz.after(60, revisar)
