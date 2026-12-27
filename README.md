@@ -44,6 +44,16 @@ muestran los avances de la Entrega 3: **Modelo (A8)**, **Validación (A9)**,
 tablas el resultado y una línea verde si todo coincide. Usa Tkinter, que viene
 con Python.
 
+- **Experimentos (A10)** corre los experimentos E1–E6 con el botón *Correr
+  experimentos* (corrida rápida de 2 a 3 minutos o la completa de unos 55),
+  muestra el avance en vivo, la carpeta donde se guardan
+  (`resultados/corrida_rapida/` o `resultados/corrida_completa/`), la tabla, el
+  gráfico y el ajuste con la teoría. También muestra la corrida definitiva del
+  informe (`resultados/definitivo/`). Requiere `sympy`, `pandas` y `matplotlib`.
+- **Demo completa (A11)** dibuja el **flujo de ejecución** en seis etapas
+  (preparar la instancia → cargar y validar → primalidad → cifrar y descifrar →
+  ataque → métricas) que se marcan en verde a medida que se ejecutan.
+
 ## Requisitos
 
 - Python **3.10** o superior (probado en 3.10, 3.12 y 3.13; Linux y Windows).
@@ -109,7 +119,7 @@ python -m rsa_edu atacar -n 49 -e 5             # n no es producto de dos primos
 ## Pruebas automatizadas
 
 ```bash
-pytest                                   # 490 pruebas (≈ 80 s)
+pytest                                   # 495 pruebas (≈ 90 s)
 pytest -m "not escala"                   # sin las pruebas de escala (≈ 30 s)
 pytest --cov=rsa_edu --cov-report=term-missing
 ```

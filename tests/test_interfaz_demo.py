@@ -28,3 +28,11 @@ def test_G10_reproducible(tmp_path):
 def test_G10_argumentos_invalidos(tmp_path, bits, mensajes):
     with pytest.raises(ValueError):
         demo_completa(bits, 1, mensajes, tmp_path)
+
+
+def test_G10_flujo_avisa_cada_etapa(tmp_path):
+    eventos = []
+    res = demo_completa(256, 3, 2, tmp_path, avisar=lambda *a: eventos.append(a))
+    assert [e[:2] for e in eventos] == [(p, ev) for p in range(1, 7) for ev in ("inicio", "fin")]
+    assert all(e[3] for e in eventos if e[1] == "fin") and res.validado
+    assert set(res.detalles) == set(range(1, 7))

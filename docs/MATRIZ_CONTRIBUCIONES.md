@@ -30,8 +30,8 @@ integrante:
 | **Entrega 2** (interfaz, informe) | `8193c19` pestaña de exponenciación; `27fdbf8` informe | `55d82b1` pestaña de primalidad; `c82d00c` bitácora | `925e730`, `20be98e` pestaña de factorización y pruebas G4 | `e9c8029` base de la interfaz; `087ffae` ventana, pestañas RSA y Optimización; `85bedfc` documentación técnica |
 | **Avance 8** (modelo computacional) | — | — | — | `modelo.py` (modelo, requisitos, verificación), subcomando `modelo`, M1–M6, `MODELO_COMPUTACIONAL.md`; pestaña **Modelo** (G7) |
 | **Avance 9** (validación final y técnica avanzada) | pruebas de escala de aritmética (S-A), `FUNDAMENTOS_COMPUTACION.md` | **técnica avanzada** (MR para generar primos), demo y pruebas S-P; pestaña **Validación** (G8) | pruebas de escala de factorización (S-F) | pruebas de escala de RSA (S-R), interoperabilidad con OpenSSL (IO1–IO4) |
-| **Avance 10** (experimentos definitivos) | — | — | corrida definitiva E1–E6, figuras, ajustes y discusión; pestaña **Experimentos** (G9) | — |
-| **Avance 11** (predefensa) | demo completa (I8), esta matriz, predefensa, bitácora, CHANGELOG; pestaña **Demo completa** (G10) | — | — | ventana con nueve pestañas (G6) |
+| **Avance 10** (experimentos definitivos) | — | — | corrida definitiva E1–E6, figuras, ajustes y discusión; pestaña **Experimentos** (G9) con la corrida desde la interfaz (`corrida_experimentos.py`, G11) | — |
+| **Avance 11** (predefensa) | demo completa (I8), esta matriz, predefensa, bitácora, CHANGELOG; pestaña **Demo completa** (G10) con el flujo de ejecución en diagrama | — | — | ventana con nueve pestañas (G6) |
 
 Los commits de los avances 8 a 11 se publican al subir los paquetes de la
 Entrega 3, cada uno desde la cuenta de su autor.

@@ -329,6 +329,34 @@ Anexo C del informe (`informe/entrega2/`).
 
 ---
 
+## 23/12/2026 — Avances 10 y 11 ejecutados desde la interfaz
+
+**Avance**
+- Pestaña **Experimentos (A10)**: ahora corre los experimentos E1–E6 desde la
+  ventana (corrida rápida de 2 a 3 minutos o la completa de unos 55), muestra
+  cada línea del avance, la carpeta donde se guardan y, al terminar, la tabla,
+  el gráfico y el ajuste de cada experimento. Corrida rápida: 282 mediciones,
+  0 fallas, 19/19 ajustes coinciden con la teoría. — CF
+- Pestaña **Demo completa (A11)**: el flujo de ejecución se dibuja como seis
+  etapas unidas por flechas que se marcan en verde al terminar cada una
+  (15/15 verificaciones, «SISTEMA VALIDADO»). — FC
+- Pruebas G10 (aviso por etapa) y G11 (corrida desde la interfaz); la suite pasa
+  a 495 pruebas.
+
+**Decisiones**
+- La corrida se lanza en un proceso aparte (`scripts/corrida_experimentos.py`),
+  el mismo que se puede usar desde la terminal, y la ventana lee su salida línea
+  por línea para no congelarse.
+- Las corridas desde la interfaz se guardan en `resultados/corrida_rapida/` y
+  `resultados/corrida_completa/`; `resultados/definitivo/` no se sobrescribe
+  porque es la evidencia del informe.
+
+**Evidencia:** `scripts/corrida_experimentos.py`, `config/rapido.json`,
+`src/rsa_edu/interfaz/pestana_experimentos.py`, `pestana_demo.py`;
+`tests/test_interfaz_corrida.py`, `tests/test_interfaz_demo.py`.
+
+---
+
 ## Próximos pasos (entrega final)
 
 - Relleno OAEP (PKCS #1 v2.2) y su costo.

@@ -150,8 +150,8 @@ Tkinter con nueve pestañas que llaman a las mismas funciones de la biblioteca:
 | Optimización | ejecutar el pipeline base y el optimizado con la misma semilla y comparar cada etapa |
 | Modelo (A8) | comprobar los 33 componentes del modelo sobre una instancia pequeña (p, q, e, m), ver la correspondencia modelo → código y los requisitos; una entrada inválida se rechaza |
 | Validación (A9) | demostrar la técnica avanzada (Miller-Rabin: 561, 2047, ψ₁₂, generación de primos) con sus requisitos y limitaciones; ejecutar grupos de pruebas (básicas, integración, modelo, escala) y ver el resultado por archivo |
-| Experimentos (A10) | ver para E1–E6 la tabla, el gráfico y el ajuste con la teoría de la corrida definitiva (`resultados/definitivo/`) |
-| Demo completa (A11) | ejecutar el flujo completo: preparar y guardar la instancia, cargarla, ejecutar cada alternativa, verificar, atacar una clave pequeña y registrar métricas |
+| Experimentos (A10) | correr E1–E6 desde la ventana (`scripts/corrida_experimentos.py`: rápida o completa) con el avance en vivo y la carpeta de salida; ver para cada experimento la tabla, el gráfico y el ajuste con la teoría, de la corrida definitiva (`resultados/definitivo/`) o de la última corrida |
+| Demo completa (A11) | ejecutar el flujo completo y verlo como un diagrama de seis etapas que se marcan al ejecutarse: preparar y guardar la instancia, cargarla, ejecutar cada alternativa, verificar, atacar una clave pequeña y registrar métricas |
 
 Cada archivo de pestaña separa la **lógica** (funciones puras, probadas en
 `tests/test_interfaz_*.py` sin pantalla) de la **ventana**. Las operaciones

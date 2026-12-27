@@ -48,6 +48,18 @@
 - Pruebas G7–G10 (`tests/test_interfaz_modelo.py`, `_validacion.py`,
   `_experimentos.py`, `_demo.py`); 490 pruebas en total.
 
+### Avances 10 y 11 ejecutados desde la interfaz
+**Agregado**
+- Pestaña **Experimentos (A10)**: botón *Correr experimentos* (corrida rápida o
+  completa) con el avance en vivo, la carpeta de salida y la opción de ver la
+  corrida definitiva o la última corrida; `scripts/corrida_experimentos.py`
+  (benchmark → graficar → ajustes) y `config/rapido.json`; pruebas G11. — Camila
+- Pestaña **Demo completa (A11)**: el flujo de ejecución se dibuja como un
+  diagrama de seis etapas que se marcan al ejecutarse (opción paso a paso) y
+  botón para abrir `resultados/demo/`; prueba G10 del aviso por etapa. — Francesco
+- `componentes.ejecutar_con_avance` y `comun.abrir_carpeta`. — Camila
+- 495 pruebas en total.
+
 **Corregido**
 - Se eliminan del repositorio dos archivos subidos por error en la Entrega 2:
   `download` (copia de `.gitignore`) y `config/ experimentos.json` (nombre con

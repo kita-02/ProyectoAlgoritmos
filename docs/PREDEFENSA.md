@@ -12,8 +12,8 @@ Desde la raíz del repositorio, con el entorno instalado
 | 3. Técnica avanzada | `python scripts/demo_tecnica_avanzada.py` | 561, 2047, ψ₁₂ y generación de primos de 1024 y 2048 bits |
 | 4. Instancia del docente | `python -m rsa_edu comparar primalidad N` / `comparar factorizacion N` / `modelo -p P -q Q -e 0 -m M` | Todas las alternativas sobre el número propuesto, con «EQUIVALENTES: sí» |
 | 5. Pruebas | `pytest` (todas) o `pytest -m "not escala"` (rápidas) | Suite completa en verde |
-| 6. Experimentos | `python scripts/graficar.py resultados/definitivo` y `python scripts/ajuste_complejidad.py resultados/definitivo` | Tablas, figuras y teoría frente a medición (`docs/RESULTADOS_DEFINITIVOS.md`) |
-| 7. Interfaz | `python -m rsa_edu interfaz` | Ventana con nueve pestañas; las pestañas **Modelo (A8)**, **Validación (A9)**, **Experimentos (A10)** y **Demo completa (A11)** muestran los pasos 1, 2, 3, 5 y 6 sin usar la terminal |
+| 6. Experimentos | Pestaña **Experimentos (A10)** → *Correr experimentos* (rápida), o `python scripts/corrida_experimentos.py --modo rapida` | Avance en vivo, carpeta de salida, tablas, figuras y teoría frente a medición (19/19 en la rápida; 20/20 en `resultados/definitivo/`) |
+| 7. Interfaz | `python -m rsa_edu interfaz` | Ventana con nueve pestañas; las pestañas **Modelo (A8)**, **Validación (A9)**, **Experimentos (A10)** y **Demo completa (A11)** muestran los pasos 1, 2, 3, 5 y 6 sin usar la terminal. En **Demo completa** el flujo de ejecución se ve como un diagrama de seis etapas que se marcan al ejecutarse |
 
 Entradas inválidas para mostrar el manejo de errores (todas terminan con código 1):
 `python -m rsa_edu modelo -p 61 -q 51`, `python -m rsa_edu cifrar 3233 --claves clave.json`,
