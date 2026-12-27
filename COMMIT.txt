@@ -1,1 +1,0 @@
-feat(modelo): modelo computacional explícito, requisitos trazables y subcomando modelo + pruebas M1–M6, escala RSA (S-R) e interoperabilidad con OpenSSL (IO1–IO4)
