@@ -209,7 +209,7 @@ def ejecutar_con_avance(raiz: tk.Misc, estado: tk.StringVar | None, mensaje: str
     """Como ``ejecutar``, pero ``tarea(avisar)`` puede informar su avance mientras corre.
 
     Cada ``avisar(*datos)`` llega a ``al_avanzar(*datos)`` en el hilo de la ventana, en
-    orden, así la ventana muestra el progreso (el flujo de la demo, las líneas de la
+    orden, así la ventana muestra el progreso (el flujo de ejecución, las líneas de la
     corrida de experimentos) sin congelarse.
     """
     if SINCRONO:

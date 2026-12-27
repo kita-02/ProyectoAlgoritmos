@@ -40,7 +40,7 @@ algoritmos: **RSA** (generar claves, cifrar y descifrar de forma directa, con
 el TCR o con relleno OAEP), **Exponenciación modular**, **Primalidad**,
 **Factorización y ataque** y **Optimización** (pipeline base frente a
 optimizado). Las cuatro siguientes muestran el sistema completo: **Modelo**,
-**Validación**, **Experimentos** y **Demo completa**. Cada pestaña muestra en
+**Validación**, **Experimentos** y **Flujo de ejecución**. Cada pestaña muestra en
 tablas el resultado y una línea verde si todo coincide. Usa Tkinter, que viene
 con Python.
 
@@ -50,7 +50,7 @@ con Python.
   (`resultados/corrida_rapida/` o `resultados/corrida_completa/`), la tabla, el
   gráfico y el ajuste con la teoría. También muestra la corrida definitiva del
   informe (`resultados/definitivo/`). Requiere `sympy`, `pandas` y `matplotlib`.
-- **Demo completa** dibuja el **flujo de ejecución** en seis etapas
+- **Flujo de ejecución** dibuja el **flujo de ejecución** en seis etapas
   (preparar la instancia → cargar y validar → primalidad → cifrar y descifrar →
   ataque → métricas) que se marcan en verde a medida que se ejecutan.
 
@@ -144,13 +144,13 @@ pytest --cov=rsa_edu --cov-report=term-missing
 | `test_oaep.py` | O1–O10 | RSAES-OAEP: MGF1, relleno, OpenSSL en ambos sentidos, criptogramas alterados, CLI |
 | `test_formatos.py` | R9 | archivos JSON/CSV alterados o mal formados |
 | `test_propiedades.py` | — | Hypothesis: Bézout, inverso, exponenciaciones, primalidad, factorización, RSA |
-| `test_integracion.py` | I1–I6 | 6 configuraciones del pipeline (misma clave), demo de la CLI, entradas inválidas, scripts |
+| `test_integracion.py` | I1–I6 | 6 configuraciones del pipeline (misma clave), ejemplo de la CLI, entradas inválidas, scripts |
 | `test_demo_optimizacion.py` | I7 | pipeline base y optimizado: misma clave, mismos cifrados |
 | `test_experimentos.py` | X1–X6 | formato, corrección y reproducibilidad del benchmark; figuras, ajustes y demos |
 | `test_modelo.py` | M1–M6 | el código implementa el modelo computacional; requisitos trazables |
 | `test_escala_*.py` | S-A, S-P, S-F, S-R | escala: hasta 8192 bits, Mersenne de 2281 bits, claves de 4096 bits (`pytest -m escala`) |
 | `test_interoperabilidad.py` | IO1–IO5 | OpenSSL acepta nuestras claves y nosotros las suyas; comparación de tiempos (requiere `cryptography`) |
-| `test_demo_completa.py` | I8 | demostración de extremo a extremo |
+| `test_flujo_completo.py` | I8 | demostración de extremo a extremo |
 | `test_interfaz_*.py` | G1–G11 | lógica de cada pestaña y la ventana completa |
 
 La integración continua (`.github/workflows/pruebas.yml`) ejecuta la suite en
@@ -165,7 +165,7 @@ python scripts/demo_factorizacion.py 600851475143   # división, Rho y Brent
 python scripts/demo_optimizacion.py        # pipeline base frente a optimizado
 python scripts/prototipo_gmpy2.py          # binaria, ventana, pow y gmpy2
 python scripts/generar_instancias.py       # data/instancias/*.json (semilla 2026)
-python scripts/demo_completa.py            # instancia -> validación -> alternativas -> métricas
+python scripts/flujo_completo.py            # instancia -> validación -> alternativas -> métricas
 python scripts/demo_tecnica_avanzada.py    # técnica avanzada: Miller-Rabin para generar primos
 python scripts/comparar_openssl.py         # tiempos de RSA-2048 frente a OpenSSL
 python -m rsa_edu modelo                   # modelo computacional sobre p=61, q=53

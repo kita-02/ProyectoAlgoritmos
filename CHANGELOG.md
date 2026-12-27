@@ -17,10 +17,10 @@
   mediciones, 0 fallas, 20 de 20 ajustes coinciden con la complejidad teórica.
 - `scripts/corrida_experimentos.py` (benchmark → gráficos → ajustes) y
   `config/rapido.json`; `scripts/comparar_openssl.py` y `resultados/openssl/`;
-  `scripts/demo_completa.py` y `scripts/demo_tecnica_avanzada.py`.
+  `scripts/flujo_completo.py` y `scripts/demo_tecnica_avanzada.py`.
 - Interfaz gráfica con nueve pestañas: se agregan **Modelo**, **Validación**,
   **Experimentos** (corre los experimentos y muestra dónde se guardan, sus
-  tablas, gráficos y ajustes) y **Demo completa** (flujo de ejecución en un
+  tablas, gráficos y ajustes) y **Flujo de ejecución** (flujo de ejecución en un
   diagrama de seis etapas).
 - Documentación: modelo computacional, fundamentos de computación, técnica
   avanzada y resultados definitivos (`docs/`); informe final con las 15

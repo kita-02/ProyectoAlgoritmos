@@ -67,7 +67,7 @@ proyecto:
         minutos, o completa, de unos 55), muestra el avance y la carpeta donde se
         guardan, y para cada experimento la tabla, el gráfico y el ajuste con la
         teoría.
-  \item \emph{Demo completa}: ejecuta el flujo completo y lo dibuja como un
+  \item \emph{Flujo de ejecución}: ejecuta el flujo completo y lo dibuja como un
         diagrama de seis etapas que se marcan al terminar cada una.
 \end{itemize}
 Cada pestaña muestra los resultados en tablas y una línea verde ($\checkmark$) o
@@ -79,9 +79,9 @@ que los datos aleatorios sean reproducibles.
 \includegraphics[width=0.49\linewidth]{figuras/interfaz_modelo.png}\hfill
 \includegraphics[width=0.49\linewidth]{figuras/interfaz_validacion.png}\\[2mm]
 \includegraphics[width=0.49\linewidth]{figuras/interfaz_experimentos.png}\hfill
-\includegraphics[width=0.49\linewidth]{figuras/interfaz_demo.png}
+\includegraphics[width=0.49\linewidth]{figuras/interfaz_flujo.png}
 \caption{Pestañas \emph{Modelo}, \emph{Validación}, \emph{Experimentos} (después de
-una corrida rápida) y \emph{Demo completa} (flujo de ejecución terminado).}
+una corrida rápida) y \emph{Flujo de ejecución} (flujo de ejecución terminado).}
 \label{fig:interfaz}
 \end{figure}
 
@@ -124,7 +124,7 @@ interfaz & Abre la interfaz gráfica\\
 \midrule
 python scripts/traza\_instancia.py [--p P --q Q --e E --m M] & Traza paso a paso del ejemplo manual, con TCR\\
 python scripts/demo\_tecnica\_avanzada.py & Técnica avanzada: 561, 2047, $\psi_{12}$ y generación de primos\\
-python scripts/demo\_completa.py --bits 1024 & Flujo completo del sistema con 13 verificaciones\\
+python scripts/flujo\_completo.py --bits 1024 & Flujo completo del sistema con 13 verificaciones\\
 python scripts/demo\_optimizacion.py [--bits 2048] & Pipeline base frente a optimizado, mismo resultado\\
 python scripts/corrida\_experimentos.py --modo rapida | completa & Benchmark, gráficos y ajustes en un solo comando\\
 python scripts/benchmark.py [--config C] [--solo E1 ...] & Mediciones E1--E6\\
@@ -152,7 +152,7 @@ python -m pytest [-m escala | -m "not escala"] & Pruebas automatizadas (todas, d
 \toprule
 \textbf{Integrante} & \textbf{Código} & \textbf{Pruebas, experimentos y documentos} & \textbf{Commits}\\
 \midrule
-Francesco Canal & \texttt{aritmetica.py} (exponenciación ingenua, binaria y ventana), \texttt{contador.py}; pestañas Exponenciación y Demo completa; \texttt{demo\_completa.py}, \texttt{comparar\_openssl.py} & A1--A8, S-A1--S-A5, G2, G10, I8, IO5; \texttt{prototipo\_gmpy2.py}, \texttt{graficar.py}; fundamentos de computación, predefensa, matriz y bitácora & \texttt{e4bec8d}, \texttt{0f1f299}; E2: 2, 7, 12; E3: 1, 5, 9, 12, 14\\
+Francesco Canal & \texttt{aritmetica.py} (exponenciación ingenua, binaria y ventana), \texttt{contador.py}; pestañas Exponenciación y Flujo de ejecución; \texttt{flujo\_completo.py}, \texttt{comparar\_openssl.py} & A1--A8, S-A1--S-A5, G2, G10, I8, IO5; \texttt{prototipo\_gmpy2.py}, \texttt{graficar.py}; fundamentos de computación, predefensa, matriz y bitácora & \texttt{e4bec8d}, \texttt{0f1f299}; E2: 2, 7, 12; E3: 1, 5, 9, 12, 14\\
 Orlando Clemente & \texttt{primalidad.py} (división, MR, MR determinista, criba, \texttt{generar\_primo}); pestañas Primalidad y Validación & P1--P11, S-P1--S-P7, X1--X6, G3, G8; \texttt{verificar\_reproducibilidad.py}, \texttt{demo\_tecnica\_avanzada.py}; técnica avanzada & \texttt{2d35c0b}, \texttt{134881e}; E2: 4, 8, 13; E3: 3, 7\\
 Camila Fernández & \texttt{factorizacion.py} (división, Rho, Brent, fachada), \texttt{ataque.py}; pestañas Factorización y Experimentos; \texttt{corrida\_experimentos.py} & F1--F9, S-F1--S-F5, G4, G9, G11; \texttt{ajuste\_complejidad.py}; corrida definitiva y discusión; integración del informe final & \texttt{6a05a21}, \texttt{9075811}, \texttt{00380c9}; E2: 3, 5, 9; E3: 4, 8, 11, 15\\
 Emmi Huaman & \texttt{rsa.py}, \texttt{oaep.py}, \texttt{pipeline.py}, \texttt{formatos.py}, \texttt{modelo.py}, CLI; ventana principal y pestañas RSA, Optimización y Modelo & R1--R12, O1--O10, M1--M6, S-R1--S-R5, IO1--IO4, I1--I7, G1, G5--G7; \texttt{benchmark.py}; configuraciones; integración continua; modelo computacional & \texttt{6e6a1d0}, \texttt{019623e}, \texttt{edcbe25}; E2: 1, 6, 10, 11; E3: 2, 6, 10, 13\\
@@ -194,8 +194,8 @@ oct.\ 2026 & Presentación de los avances de implementación (primera y segunda 
 08/12/2026 & Avance 8: modelo computacional explícito en \texttt{modelo.py}, requisitos trazables y subcomando \texttt{modelo} (E). & El modelo se escribe como datos para que la tabla de correspondencia y la verificación salgan del mismo lugar. & paquete E3: 2\\
 08/12/2026 & Avance 9: pruebas de escala (F, O, C, E), técnica avanzada (O), interoperabilidad con OpenSSL (E) y fundamentos de computación (F). & Marca \texttt{escala} para separar las pruebas lentas; OpenSSL como referencia independiente. & paquetes E3: 1--3\\
 08/12/2026 & Avance 10: corrida definitiva E1--E6 (373 casos, 0 fallas), figuras, tablas, 20/20 ajustes y discusión técnica (C). & E6 hasta 2048 bits en una corrida aparte: con 4096 bits la generación base supera una hora. & paquete E3: 4\\
-08/12/2026 & Avance 11: demostración completa (13/13), matriz de contribuciones, predefensa y lista de verificación (F). & -- & paquete E3: 5\\
-16/12/2026 & Pestañas Modelo, Validación, Experimentos y Demo completa en la interfaz (E, O, C, F). & Las pestañas usan las mismas funciones que los comandos. & paquetes E3: 6--10\\
+08/12/2026 & Avance 11: flujo de ejecución completo (13/13), matriz de contribuciones, predefensa y lista de verificación (F). & -- & paquete E3: 5\\
+16/12/2026 & Pestañas Modelo, Validación, Experimentos y Flujo de ejecución en la interfaz (E, O, C, F). & Las pestañas usan las mismas funciones que los comandos. & paquetes E3: 6--10\\
 23/12/2026 & Correr los experimentos desde la interfaz (C) y flujo de ejecución en diagrama (F). & La corrida se lanza en otro proceso y no sobrescribe \texttt{resultados/definitivo/}. & paquetes E3: 11--12\\
 23/12/2026 & Entrega final: relleno RSAES-OAEP (E), comparación con OpenSSL (F) e informe final (todos). & OAEP como capa sobre RSAEP/RSADP; el modelo y los experimentos siguen midiendo la primitiva. & paquetes E3: 13--15\\
 \bottomrule

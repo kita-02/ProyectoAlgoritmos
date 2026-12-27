@@ -5,7 +5,7 @@ import sys
 
 from .. import __version__
 from .comun import leer_entero
-from .pestana_demo import PestanaDemo
+from .pestana_flujo import PestanaFlujo
 from .pestana_experimentos import PestanaExperimentos
 from .pestana_exponenciacion import PestanaExponenciacion
 from .pestana_factorizacion import PestanaFactorizacion
@@ -16,10 +16,10 @@ from .pestana_rsa import PestanaRSA
 from .pestana_validacion import PestanaValidacion
 
 # Primero, usar los algoritmos; después, el modelo, la validación,
-# los experimentos y la demostración completa.
+# los experimentos y el flujo de ejecución completo.
 PESTANAS = (PestanaRSA, PestanaExponenciacion, PestanaPrimalidad, PestanaFactorizacion,
             PestanaOptimizacion, PestanaModelo, PestanaValidacion, PestanaExperimentos,
-            PestanaDemo)
+            PestanaFlujo)
 
 
 class Aplicacion:

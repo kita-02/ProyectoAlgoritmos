@@ -160,8 +160,8 @@ def test_G6_experimentos(app):
         assert p.veredicto_ajustes.texto.startswith("✓")
 
 
-def test_G6_demo_completa(app):
-    p = app.pestanas["PestanaDemo"]
+def test_G6_flujo_completo(app):
+    p = app.pestanas["PestanaFlujo"]
     p.bits.set("512")
     p.mensajes.set("2")
     p.ejecutar()

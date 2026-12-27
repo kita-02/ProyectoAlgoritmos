@@ -72,7 +72,7 @@ la división de prueba y Miller–Rabin terminan antes con compuestos (peor caso
 | Límite | mismos archivos | $n \in \{0, 1, 2, 3\}$, $m \in \{0, n-1\}$, $e = 0$, $m = 1$ |
 | Adversas | mismos archivos y `test_formatos` | Carmichael, pseudoprimos fuertes, ψ₁₂, claves alteradas |
 | Por propiedades | `test_propiedades` | Hypothesis: Bézout, ida y vuelta RSA |
-| Integración | `test_integracion`, `test_demo_completa`, `test_interfaz_*` | CLI, pipeline, demo de extremo a extremo |
+| Integración | `test_integracion`, `test_flujo_completo`, `test_interfaz_*` | CLI, pipeline, flujo de extremo a extremo |
 | Modelo | `test_modelo` | M1–M6 |
 | **Escala** | `test_escala_*` (`pytest -m escala`) | claves de 4096 bits, Mersenne de 2281 bits, semiprimos de 80 bits |
 | Interoperabilidad | `test_interoperabilidad` | claves aceptadas por OpenSSL y viceversa |

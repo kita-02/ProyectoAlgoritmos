@@ -72,7 +72,7 @@ azul: algoritmos; verde: entrada/salida.}
 \texttt{pipeline} & Emmi & \texttt{ConfigPipeline}, \texttt{ejecutar\_pipeline}, \texttt{configuraciones\_estandar}\\
 \texttt{formatos} & Emmi & \texttt{cargar\_instancias}, \texttt{guardar\_instancias}, \texttt{cargar\_claves}, \texttt{guardar\_claves}, \texttt{escribir\_resultados}, \texttt{leer\_resultados}\\
 \texttt{\_\_main\_\_} & Emmi & CLI: \texttt{primo}, \texttt{factorizar}, \texttt{claves}, \texttt{cifrar}, \texttt{descifrar} (con \texttt{--oaep}), \texttt{atacar}, \texttt{comparar}, \texttt{pipeline}, \texttt{modelo}, \texttt{interfaz}\\
-\texttt{interfaz} & Todos & Ventana con nueve pestañas: RSA, Optimización y Modelo (Emmi); Exponenciación modular y Demo completa (Francesco); Primalidad y Validación (Orlando); Factorización y ataque y Experimentos (Camila); \texttt{app}, \texttt{comun} y \texttt{componentes}\\
+\texttt{interfaz} & Todos & Ventana con nueve pestañas: RSA, Optimización y Modelo (Emmi); Exponenciación modular y Flujo de ejecución (Francesco); Primalidad y Validación (Orlando); Factorización y ataque y Experimentos (Camila); \texttt{app}, \texttt{comun} y \texttt{componentes}\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -144,8 +144,8 @@ Los componentes se integran en cuatro puntos, todos sobre las mismas funciones:
         encadena \texttt{benchmark.py} $\rightarrow$ \texttt{graficar.py}
         $\rightarrow$ \texttt{ajuste\_complejidad.py}, y se puede llamar desde la
         terminal o desde la pestaña Experimentos.
-  \item \textbf{Demostración de extremo a extremo}: \texttt{demo\_completa.py} y la
-        pestaña Demo completa recorren las seis etapas del flujo
+  \item \textbf{Demostración de extremo a extremo}: \texttt{flujo\_completo.py} y la
+        pestaña Flujo de ejecución recorren las seis etapas del flujo
         (Figura~\ref{fig:flujo}).
 \end{itemize}
 

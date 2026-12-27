@@ -26,7 +26,7 @@ GRUPOS = {
                                             "tests/test_interoperabilidad.py"],
     "Experimentos y demostraciones": ["tests/test_experimentos.py",
                                       "tests/test_demo_optimizacion.py",
-                                      "tests/test_demo_completa.py"],
+                                      "tests/test_flujo_completo.py"],
     "Escala: números grandes (unos minutos)": ["-m", "escala"],
     "Todas las rápidas (sin escala, ~1 min)": ["-m", "not escala"],
 }
