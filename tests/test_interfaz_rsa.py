@@ -73,3 +73,16 @@ def test_G5_optimizacion_argumentos_invalidos():
         comparar_pipeline(bits=63)
     with pytest.raises(ValueError):
         comparar_pipeline(bits=128, cantidad=0)
+
+
+def test_G1_texto_con_oaep():
+    from rsa_edu.interfaz.pestana_rsa import cifrar_mensaje, claves_aleatorias, descifrar_mensaje
+    kp = claves_aleatorias(1024, 2026)
+    a = cifrar_mensaje("Hola, profesor ñ", kp, True, oaep=True)
+    b = cifrar_mensaje("Hola, profesor ñ", kp, True, oaep=True)
+    assert a.como_texto() != b.como_texto()                 # aleatorizado
+    assert descifrar_mensaje(a.como_texto(), kp, True, oaep=True).mensaje == "Hola, profesor ñ"
+    with pytest.raises(ValueError):
+        cifrar_mensaje("65", kp, False, oaep=True)
+    with pytest.raises(ValueError):
+        descifrar_mensaje("zz", kp, True, oaep=True)

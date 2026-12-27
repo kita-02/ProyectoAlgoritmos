@@ -96,8 +96,9 @@ cuánto cuesta cada alternativa algorítmica.
   de $\psi_{12}$ porque una prueba exacta (AKS, ECPP) es mucho más lenta y el
   error es menor que la probabilidad de un fallo de hardware.
 - **Sin relleno OAEP** en este modelo: el objetivo es estudiar los algoritmos de
-  teoría de números; el relleno no cambia la aritmética y queda como trabajo
-  de la entrega final.
+  teoría de números; el relleno no cambia la aritmética (transforma m antes de
+  RSAEP). RSAES-OAEP está implementado aparte en `oaep.py` y reutiliza las
+  mismas primitivas RSAEP y RSADP del modelo.
 
 ## 5. Precondiciones, poscondiciones e invariantes
 

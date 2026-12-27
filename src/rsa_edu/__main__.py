@@ -8,7 +8,9 @@ Subcomandos (todos devuelven código 0 si terminan bien y 1 si hay error):
   claves      -p P -q Q [-e E] --salida F  claves a partir de p y q
   claves      --bits B [--semilla S] --salida F   claves aleatorias (FIPS 186-5)
   cifrar      M --claves F [--ventana]    cifra un entero (o --texto "...")
+              --texto "..." --oaep          con relleno RSAES-OAEP (bloques en hexadecimal)
   descifrar   C --claves F [--crt]        descifra un entero (o --texto c1,c2,...)
+              --texto h1,h2 --oaep         bloques OAEP en hexadecimal
   atacar      -n N -e E                   factoriza n y reconstruye d
   comparar    TAREA ENTRADA                ejecuta las dos alternativas y compara
   pipeline    --bits B [--crt --ventana --sin-criba --gmpy2]
@@ -110,7 +112,12 @@ def cmd_claves(a: argparse.Namespace) -> int:
 
 def cmd_cifrar(a: argparse.Namespace) -> int:
     pub, _ = cargar_claves(a.claves)
-    if a.texto is not None:
+    if a.oaep:
+        if a.texto is None:
+            raise ValueError("--oaep se usa con --texto")
+        from .oaep import cifrar_texto_oaep
+        print(",".join(b.hex() for b in cifrar_texto_oaep(a.texto, pub)))
+    elif a.texto is not None:
         print(",".join(map(str, cifrar_texto(a.texto, pub, a.ventana))))
     else:
         if a.m is None:
@@ -123,7 +130,16 @@ def cmd_descifrar(a: argparse.Namespace) -> int:
     _, priv = cargar_claves(a.claves)
     if priv is None:
         raise ValueError("el archivo de claves no contiene la clave privada")
-    if a.texto is not None:
+    if a.oaep:
+        if a.texto is None:
+            raise ValueError("--oaep se usa con --texto")
+        from .oaep import descifrar_texto_oaep
+        try:
+            bloques = [bytes.fromhex(x.strip()) for x in a.texto.split(",") if x.strip()]
+        except ValueError:
+            raise ValueError("los bloques OAEP deben estar en hexadecimal") from None
+        print(descifrar_texto_oaep(bloques, priv))
+    elif a.texto is not None:
         bloques = [entero(x) for x in a.texto.split(",") if x.strip()]
         print(descifrar_texto(bloques, priv, crt=a.crt, ventana=a.ventana))
     else:
@@ -259,6 +275,7 @@ def construir_parser() -> argparse.ArgumentParser:
     _opt(p, "claves", required=True)
     _opt(p, "texto")
     _opt(p, "ventana", action="store_true")
+    _opt(p, "oaep", action="store_true", help="relleno RSAES-OAEP con SHA-256 (RFC 8017)")
     p.set_defaults(func=cmd_cifrar)
 
     p = sub.add_parser("descifrar", help="descifrar un entero o bloques de texto")
@@ -267,6 +284,7 @@ def construir_parser() -> argparse.ArgumentParser:
     _opt(p, "texto", help="bloques separados por comas")
     _opt(p, "crt", action="store_true")
     _opt(p, "ventana", action="store_true")
+    _opt(p, "oaep", action="store_true", help="bloques RSAES-OAEP en hexadecimal")
     p.set_defaults(func=cmd_descifrar)
 
     p = sub.add_parser("atacar", help="factorizar n y recuperar d")

@@ -23,7 +23,7 @@ def claves_aleatorias(bits: int, semilla: int = 2026, criba: bool = True) -> Key
 @dataclass
 class Cifrado:
     es_texto: bool
-    bloques: list[int]
+    bloques: list
     ms: float
     mult: int
 
@@ -32,9 +32,17 @@ class Cifrado:
 
 
 def cifrar_mensaje(mensaje: str, claves: KeyPair, es_texto: bool,
-                   ventana: bool = False) -> Cifrado:
+                   ventana: bool = False, oaep: bool = False) -> Cifrado:
+    """oaep: texto con relleno RSAES-OAEP (RFC 8017); los bloques salen en hexadecimal."""
     pub = claves.publica
-    if es_texto:
+    if oaep:
+        from ..oaep import cifrar_texto_oaep
+        if not es_texto:
+            raise ValueError("El relleno OAEP se usa con texto: elija «Texto».")
+        if not mensaje:
+            raise ValueError("Escriba un mensaje.")
+        bloques, ms, c = medir(lambda c: [b.hex() for b in cifrar_texto_oaep(mensaje, pub)])
+    elif es_texto:
         if not mensaje:
             raise ValueError("Escriba un mensaje.")
         bloques, ms, c = medir(lambda c: cifrar_texto(mensaje, pub, ventana, c))
@@ -62,8 +70,20 @@ def leer_bloques(texto: str) -> list[int]:
 
 
 def descifrar_mensaje(criptograma: str, claves: KeyPair, es_texto: bool,
-                      crt: bool = False, ventana: bool = False) -> Descifrado:
+                      crt: bool = False, ventana: bool = False,
+                      oaep: bool = False) -> Descifrado:
     priv = claves.privada
+    if oaep:
+        from ..oaep import descifrar_texto_oaep
+        partes = [p.strip() for p in str(criptograma).split(",") if p.strip()]
+        try:
+            hexa = [bytes.fromhex(p) for p in partes]
+        except ValueError:
+            raise ValueError("Con OAEP, el criptograma son bloques en hexadecimal.") from None
+        if not hexa:
+            raise ValueError("Escriba el criptograma.")
+        texto, ms, c = medir(lambda c: descifrar_texto_oaep(hexa, priv))
+        return Descifrado(texto, ms, c.mult_mod)
     bloques = leer_bloques(criptograma)
     if es_texto:
         texto, ms, c = medir(lambda c: descifrar_texto(bloques, priv, crt, ventana, c))
@@ -138,6 +158,10 @@ class PestanaRSA:
         self.ventana = tk.BooleanVar(value=False)
         ttk.Checkbutton(c, text="Exponenciación por ventana deslizante",
                         variable=self.ventana).grid(row=2, column=1, sticky="w")
+        self.oaep = tk.BooleanVar(value=False)
+        ttk.Checkbutton(c, text="Relleno OAEP con SHA-256 (RFC 8017; solo texto, bloques en "
+                        "hexadecimal; el mismo texto da un criptograma distinto cada vez)",
+                        variable=self.oaep).grid(row=3, column=1, sticky="w")
         c.columnconfigure(1, weight=1)
         self.botones_cifrar = ui.botones(c, ("Cifrar", self.cifrar))
         self.cripto = ui.campo(c, 100, "Criptograma", "", ancho=60)
@@ -202,7 +226,8 @@ class PestanaRSA:
     def cifrar(self) -> None:
         try:
             kp = self._requiere_claves()
-            res = cifrar_mensaje(self.mensaje.get(), kp, self.es_texto.get(), self.ventana.get())
+            res = cifrar_mensaje(self.mensaje.get(), kp, self.es_texto.get(), self.ventana.get(),
+                                 self.oaep.get())
         except (ValueError, TypeError) as exc:
             self.ui.mostrar_error(exc)
             return
@@ -215,12 +240,14 @@ class PestanaRSA:
         try:
             kp = self._requiere_claves()
             res = descifrar_mensaje(self.cripto.get(), kp, self.es_texto.get(),
-                                    self.metodo.get() == "tcr", self.ventana.get())
+                                    self.metodo.get() == "tcr", self.ventana.get(),
+                                    self.oaep.get())
         except (ValueError, TypeError) as exc:
             self.ui.mostrar_error(exc)
             return
         self.recuperado.set(res.mensaje)
-        metodo = "TCR" if self.metodo.get() == "tcr" else "directo"
+        metodo = "OAEP + TCR" if self.oaep.get() else \
+            "TCR" if self.metodo.get() == "tcr" else "directo"
         if self.ultimo_mensaje and res.mensaje == self.ultimo_mensaje:
             self.veredicto.mostrar(f"El mensaje recuperado es igual al original "
                                    f"(descifrado {metodo}: {res.ms:.3f} ms, "
@@ -229,6 +256,10 @@ class PestanaRSA:
             self.veredicto.mostrar("El mensaje recuperado es distinto del original.", ok=False)
 
     def comparar(self) -> None:
+        if self.oaep.get():
+            self.ui.mostrar_error(ValueError("La comparación directo/TCR usa RSA sin relleno: "
+                                             "desmarque OAEP y cifre de nuevo."))
+            return
         try:
             kp = self._requiere_claves()
             filas, iguales = comparar_descifrado(self.cripto.get(), kp)
